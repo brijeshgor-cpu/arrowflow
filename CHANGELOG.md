@@ -2,6 +2,16 @@
 
 Every change gets a version number. The game shows the current one in Settings, and each version has a git tag.
 
+## v1.11 (2026-12-21): much harder from level 20, dot grid on every board
+- Dot grid on every board, in all sizes. Dots mark empty squares, and a line's squares show dots once it's cleared, so you can see each line's way out.
+- Decoys: the generator keeps open corridors in front of many blocked lines, so they look free but a line further down blocks them. You now have to follow each arrow's whole path instead of glancing at the square in front of it.
+  - share of lines that look free but are blocked: about 1% before; now about 20% at level 20, 33% at 50, 50% from level 75 on;
+  - average gap between a blocked arrow and its blocker: 0.1 squares before, now about 2–2.5 from level 75;
+  - freeing a line now frees lines about 5–6 squares away, not the one right next to it, so you can't just follow a chain.
+- Boards grow sooner: level 100 is 25×40 with about 107 lines (was 24×38 with 98).
+- From level 20 each level is the trickier of two generated boards.
+- All 250 levels can still be solved; each builds in under 90 ms.
+
 ## v1.10 (2026-12-20): try any level
 - Add `?level=N` to the address to try any level (for example `?level=100`). It shows "· test" next to the tier.
 - A test run never changes your saved level, unlocked levels or best level. Clearing it offers "Back to your level N".

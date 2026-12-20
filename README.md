@@ -19,6 +19,8 @@ See [CHANGELOG.md](CHANGELOG.md). The current version shows in Settings.
 ## Features
 
 - 250 levels in six tiers (Beginner, Challenging, Hard, Expert, Master, Grandmaster): 5 beginner levels, then dense boards of long winding lines from 14×22 (about 56 lines) up to 36×58 (about 207 lines), with only a few lines free at the start
+- Decoy corridors: from level 20 many lines look free but are blocked further down their way out
+- Dot grid on every board showing empty squares
 - Full-screen board: squares stay at least 26 px and big boards scroll; pinch (or ctrl/⌘ + wheel) to resize
 - 3 lives per level; unlimited hints in the warm-up, then 3 per level
 - Every level can be solved: the generator keeps a solving order and only adds a line where it fits into that order

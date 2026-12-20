@@ -16,9 +16,9 @@ See [CHANGELOG.md](CHANGELOG.md). The current version shows at the bottom of the
 
 ## Features
 
-- 100 levels in six tiers (Warm-up, Easy, Medium, Hard, Expert, Master); grids grow from 5×7 to 10×15 with longer chains of blockers
+- 100 levels in six tiers (Warm-up, Easy, Medium, Hard, Expert, Master): more lines on bigger boards (about 10 lines on 5×7 up to about 44 on 12×17), with only a few lines free at the start on hard levels
 - 3 lives per level; unlimited hints in the warm-up, then 3 per level
-- Every level can be solved: a line is only added if its way out is clear of the lines placed before it
+- Every level can be solved: the generator keeps a solving order and only adds a line where it fits into that order
 - Full-screen, minimal design: slim header with level and lives, progress bar and move counter, icon dock (Restart, Hint, Skip)
 - Level-cleared and out-of-lives sheets with a 3-star rating (one per life left), moves and best level
 - One-time tip on the first level; light vibration on Android for moves and mistakes

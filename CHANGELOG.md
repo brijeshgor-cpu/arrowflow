@@ -2,6 +2,16 @@
 
 Every change gets a version number. The game shows the current one at the bottom of the screen, and each version has a git tag.
 
+## v1.5 (2026-12-20): more arrows, bigger boards, real puzzles
+- Harder now means more lines on a bigger board: about 10 lines on a 5×7 grid at level 1, rising to about 44 on 12×17 at level 100. Boards go from about 70% full to about 93% full.
+- New level generator. It keeps a solving order and inserts each new line after every line in its way out, and before every line it blocks. Lines can now depend on each other in both directions, so boards are tangled but always solvable.
+- On harder levels it tries up to 30 options for each line and keeps the one that:
+  - starts out blocked;
+  - blocks other lines;
+  - has a long way out, so it looks free while a far line is in the way;
+  - doesn't point straight off the edge.
+- Result: at level 1 about 6 lines can move at the start and the board clears in about 3 rounds. By level 100, only 1–5 lines can move at the start and clearing takes 20 or more rounds.
+
 ## v1.4 (2026-12-20): 100 levels, harder curve, smoother taps
 - 100 levels in six tiers, shown above the level number: Warm-up (1–5), Easy (6–20), Medium (21–40), Hard (41–65), Expert (66–90), Master (91–100).
 - Difficulty rises steadily after the warm-up: the grid grows from 5×7 to 10×15, the board gets fuller, and new lines are placed in the way of free ones, which builds longer chains of blockers. Clearing the board takes 2–3 rounds of moves early on and 8–10 by level 100. Every level can still be solved.

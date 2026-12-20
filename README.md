@@ -10,6 +10,10 @@ Open `index.html` in any browser. There's no build step and nothing to install.
 
 To host it for free, turn on GitHub Pages (Settings → Pages → Deploy from branch → `main`, folder `/`).
 
+## Versions
+
+See [CHANGELOG.md](CHANGELOG.md). The current version shows next to the game's name.
+
 ## Features
 
 - Generated levels that get bigger and denser, up to a 9×12 grid

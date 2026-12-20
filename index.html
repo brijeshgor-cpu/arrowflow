@@ -17,7 +17,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .app{height:100dvh;max-width:640px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 20px)}
 header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
 .logo{display:flex;align-items:center;gap:8px;font:700 17px 'Space Grotesk',sans-serif;letter-spacing:-.02em}
@@ -41,6 +41,8 @@ g.arrow{outline:none}
 g.arrow:focus-visible .ar,g.arrow:focus-visible .hd{stroke:var(--acc);stroke-width:6}
 g.hint .ar,g.hint .hd{stroke:var(--acc);animation:glow 1s ease-in-out 2}
 g.go .ar,g.go .hd{stroke:var(--acc)}
+g.press .ar,g.press .hd{stroke:var(--acc);stroke-width:5.5}
+.ver{font:500 11px Inter,sans-serif;color:var(--mute);margin-left:2px;align-self:flex-end;padding-bottom:2px}
 g.bad .ar,g.bad .hd{stroke:var(--bad)}
 g.bad{animation:shake .32s}
 .tip{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;padding:9px 14px;border-radius:999px;white-space:nowrap;box-shadow:var(--shadow);transition:opacity .3s}
@@ -77,7 +79,7 @@ g.bad{animation:shake .32s}
 <body>
 <div class="app">
   <header>
-    <div class="logo"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 17V9a4 4 0 0 1 4-4h8M13 2l3 3-3 3" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>ArrowFlow</div>
+    <div class="logo"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 17V9a4 4 0 0 1 4-4h8M13 2l3 3-3 3" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>ArrowFlow<span class="ver" id="ver"></span></div>
     <div class="lvl"><small>Level</small><b id="lvl">1</b></div>
     <div class="lives" id="lives" role="img" aria-label="3 lives left"><i></i><i></i><i></i></div>
   </header>
@@ -149,7 +151,9 @@ g.bad{animation:shake .32s}
     return { cols, rows, arrows };
   };
 
-  let L, S, busy = false;
+  const VERSION = 'v1.2';
+  $('ver').textContent = VERSION;
+  let L, S, anims = 0;
 
   const blocker = (a) => {
     const [hx, hy] = a.cells[a.cells.length - 1];
@@ -177,7 +181,7 @@ g.bad{animation:shake .32s}
   const load = (n, keep) => {
     L = build(n);
     S = keep && keep.level === n ? keep : { level: n, gone: [], lives: 3, moves: 0 };
-    busy = false;
+    anims = 0;
     closeSheet();
     draw();
     const svg = $('board'); svg.classList.remove('in'); void svg.getBBox(); svg.classList.add('in');
@@ -248,7 +252,7 @@ g.bad{animation:shake .32s}
   };
 
   const tap = (id) => {
-    if (busy || S.lives <= 0) return;
+    if (S.lives <= 0 || S.gone.length === L.arrows.length) return;
     const a = L.arrows[id];
     if (!a || S.gone.includes(id)) return;
     document.querySelectorAll('g.hint').forEach((g) => g.classList.remove('hint'));
@@ -267,13 +271,15 @@ g.bad{animation:shake .32s}
       if (S.lives <= 0) setTimeout(() => sheet({ title: 'Out of lives', text: 'A line was in the way. Clear the ones with an open path first.', stars: 0, stats: [[S.gone.length, 'cleared'], [L.arrows.length - S.gone.length, 'left'], [S.moves, 'moves']], btn: 'Try again', fn: () => load(S.level) }), 500);
       return;
     }
-    busy = true;
+    anims++;
     buzz(12);
     S.gone.push(id);
     hud();
+    const lv = L;
     slideOut(a, steps, () => {
-      a.g.remove(); busy = false;
-      if (S.gone.length === L.arrows.length) {
+      a.g.remove(); anims--;
+      if (L !== lv) return;
+      if (S.gone.length === L.arrows.length && anims === 0) {
         store.set('arrowflow-level', String(S.level + 1));
         buzz([15, 60, 15]);
         const best = Math.max(+(store.get('af-best') || 0), S.level);
@@ -283,7 +289,44 @@ g.bad{animation:shake .32s}
     });
   };
 
-  $('board').addEventListener('click', (e) => { const g = e.target.closest('g.arrow'); if (g) tap(+g.dataset.id); });
+  // Taps: fire on pointer release (not click), allow a little finger drift, and if the touch lands
+  // between lines, pick the line in that grid cell or the nearest one within half a cell.
+  const board = $('board');
+  let down = null;
+  const pick = (e) => {
+    const g = e.target.closest && e.target.closest('g.arrow');
+    if (g && !g.classList.contains('go')) return +g.dataset.id;
+    const m = board.getScreenCTM();
+    if (!m) return null;
+    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    let best = null, bd = CS * 0.55;
+    for (const a of L.arrows) {
+      if (S.gone.includes(a.id)) continue;
+      const pts = a.cells.map(ctr);
+      for (let i = 0; i < pts.length; i++) {
+        const [x1, y1] = pts[i], [x2, y2] = pts[Math.min(i + 1, pts.length - 1)];
+        const dx = x2 - x1, dy = y2 - y1, len2 = dx * dx + dy * dy;
+        const t = len2 ? Math.max(0, Math.min(1, ((pt.x - x1) * dx + (pt.y - y1) * dy) / len2)) : 0;
+        const d = Math.hypot(pt.x - (x1 + t * dx), pt.y - (y1 + t * dy));
+        if (d < bd) { bd = d; best = a.id; }
+      }
+    }
+    return best;
+  };
+  const unpress = () => document.querySelectorAll('g.press').forEach((g) => g.classList.remove('press'));
+  board.addEventListener('pointerdown', (e) => {
+    if (e.button > 0) return;
+    const id = pick(e);
+    down = { id, x: e.clientX, y: e.clientY, pid: e.pointerId };
+    if (id != null) L.arrows[id].g?.classList.add('press');
+  });
+  board.addEventListener('pointerup', (e) => {
+    const d = down; down = null; unpress();
+    if (!d || d.pid !== e.pointerId || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 14) return;
+    const id = d.id != null ? d.id : pick(e);
+    if (id != null) tap(id);
+  });
+  board.addEventListener('pointercancel', () => { down = null; unpress(); });
   $('board').addEventListener('keydown', (e) => { const g = e.target.closest('g.arrow'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tap(+g.dataset.id); } });
   $('hint').addEventListener('click', () => {
     const a = L.arrows.find((b) => !S.gone.includes(b.id) && !blocker(b).hit);

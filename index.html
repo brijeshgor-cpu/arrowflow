@@ -35,16 +35,17 @@ svg#board{width:100%;height:100%;display:block;touch-action:none}
 g.go{will-change:opacity}
 svg#board.in{animation:in .45s cubic-bezier(.2,.8,.2,1)}
 .dot{fill:var(--soft)}
-.ar,.hd{stroke:var(--ink);fill:none;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .15s}
-.hit{stroke:transparent;fill:none;stroke-width:34;stroke-linecap:round;stroke-linejoin:round;cursor:pointer}
+.ar,.hd{stroke:var(--ink);stroke-width:calc(var(--sw,2.2) * 1px);stroke-linecap:round;stroke-linejoin:round;transition:stroke .15s,fill .15s}
+.ar{fill:none}.hd{fill:var(--ink)}
+svg#board{cursor:pointer}
 g.arrow{outline:none}
 @media (hover:hover){g.arrow:hover .ar,g.arrow:hover .hd{stroke:var(--acc)}}
-g.arrow:focus-visible .ar,g.arrow:focus-visible .hd{stroke:var(--acc);stroke-width:6}
-g.hint .ar,g.hint .hd{stroke:var(--acc);animation:glow 1s ease-in-out 2}
-g.go .ar,g.go .hd{stroke:var(--acc)}
-g.press .ar,g.press .hd{stroke:var(--acc);stroke-width:5.5}
+g.arrow:focus-visible .ar,g.arrow:focus-visible .hd{stroke:var(--acc);fill:var(--acc)}g.arrow:focus-visible .ar{fill:none;stroke-width:calc(var(--sw,2.2) * 1.8px)}
+g.hint .ar,g.hint .hd{stroke:var(--acc);animation:glow .7s ease-in-out 3}g.hint .hd{fill:var(--acc)}g.hint .ar{stroke-width:calc(var(--sw,2.2) * 2px)}
+g.go .ar,g.go .hd{stroke:var(--acc)}g.go .hd{fill:var(--acc)}
+g.press .ar,g.press .hd{stroke:var(--acc)}g.press .hd{fill:var(--acc)}g.press .ar{stroke-width:calc(var(--sw,2.2) * 1.8px)}
 .ver{margin:12px 0 0;text-align:center;font:500 11px Inter,sans-serif;color:var(--mute);letter-spacing:.02em;font-variant-numeric:tabular-nums}
-g.bad .ar,g.bad .hd{stroke:var(--bad)}
+g.bad .ar,g.bad .hd{stroke:var(--bad)}g.bad .hd{fill:var(--bad)}
 g.bad{animation:shake .32s}
 .tip{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;padding:9px 14px;border-radius:999px;white-space:nowrap;box-shadow:var(--shadow);transition:opacity .3s;pointer-events:none}
 .tip.off{opacity:0;pointer-events:none}
@@ -75,7 +76,7 @@ g.bad{animation:shake .32s}
 .sheet button{width:100%;height:54px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);font:600 16px Inter,sans-serif;cursor:pointer}
 .sheet .ghost{background:transparent;color:var(--mute);height:44px;margin-top:6px;font-weight:500;font-size:14px}
 @keyframes shake{25%{transform:translate(var(--sx),var(--sy))}75%{transform:translate(calc(var(--sx)*-.5),calc(var(--sy)*-.5))}}
-@keyframes glow{50%{stroke-width:7}}
+@keyframes glow{50%{opacity:.35}}
 @keyframes in{from{opacity:0;transform:scale(.97)}}
 @media (prefers-reduced-motion:reduce){g.bad,g.hint .ar,g.hint .hd,svg#board.in{animation:none}.sheet,.bar div,.lives i{transition:none}}
 </style>
@@ -208,54 +209,54 @@ g.bad{animation:shake .32s}
   // Difficulty curve over 100 levels. 1-5 warm up; from 6 the grid, density, line length and
   // how tangled the lines are all rise smoothly to level 100.
   const MAX_LEVEL = 100;
-  const TIERS = [[5, 'Warm-up'], [20, 'Easy'], [40, 'Medium'], [65, 'Hard'], [90, 'Expert'], [100, 'Master']];
+  const TIERS = [[5, 'Beginner'], [20, 'Challenging'], [40, 'Hard'], [65, 'Expert'], [90, 'Master'], [100, 'Grandmaster']];
   const tierOf = (n) => TIERS.find(([m]) => n <= m)[1];
   const hintsFor = (n) => (n <= 5 ? Infinity : 3);
-  // Difficulty: more lines on a bigger, fuller board, and placement that blocks the lines you could move.
-  //   cols/rows: board size        fill: share of cells covered       minLen/maxLen: line length (skewed short)
-  //   M: candidate lines tried per placement (more = keeps the one that blocks the most free lines)
-  //   chain: chance a new line starts in the escape path of a free line     K/pick: boards built, which to keep
+  // Difficulty. 1-5 beginner boards. From 6 the board jumps to 10x16 packed with long, winding
+  // lines, and keeps growing to about 22x35 by level 100, while placement gets trickier fast.
+  //   cols/rows: board size   fill: share of cells covered   minLen/maxLen: line length
+  //   straight: chance a line keeps going straight   M: options tried per line (keeps the trickiest)
+  //   chain: chance a new line starts in another line's way out   t: trickiness 0-1
   const params = (n) => {
-    if (n <= 5) { const cols = [5, 5, 6, 6, 6][n - 1]; return { cols, rows: Math.round(cols * 1.4), fill: 0.6 + n * 0.03, minLen: 2, maxLen: n < 4 ? 3 : 4, M: 1, chain: 0, K: 3, pick: 0, t: 0 }; }
-    const h = Math.min(1, (n - 5) / 25) ** 0.6;            // puzzle trickiness: about half by level 12, full by 30
-    const z = Math.min(1, (n - 5) / 95);                    // board size: keeps growing to level 100
-    const cols = Math.round(7 + 5 * z);
-    return { cols, rows: Math.round(cols * 1.42), fill: 0.8 + 0.08 * h + 0.06 * z, minLen: 2, maxLen: 3 + Math.round(2 * h + 2 * z), M: 4 + Math.round(26 * h + 10 * z), chain: 0.5 + 0.45 * h, K: 2 + Math.round(2 * h), pick: Math.min(1, 0.5 + h), t: h };
+    if (n <= 5) { const cols = [5, 6, 6, 7, 7][n - 1]; return { cols, rows: Math.round(cols * 1.45), fill: 0.62 + n * 0.04, minLen: 2, maxLen: [3, 4, 4, 5, 6][n - 1], straight: 0.5, M: 1, chain: 0, K: 2, pick: 0, t: 0 }; }
+    const z = (n - 6) / (MAX_LEVEL - 6);                    // board size
+    const h = Math.min(1, (n - 5) / 20) ** 0.5;             // trickiness: strong from the start, full by level 25
+    const cols = Math.round(10 + 12 * z ** 0.85);
+    return { cols, rows: Math.round(cols * 1.6), fill: 0.9 + 0.06 * z, minLen: 2, maxLen: 8 + Math.round(22 * z), straight: 0.62, M: 6 + Math.round(8 * h), chain: 0.55 + 0.4 * h, K: 1, pick: 1, t: 0.6 + 0.4 * h };
   };
 
   // Every level is solvable. The generator keeps a solving order and inserts each new line into it:
   // after every line sitting in its way out, and before every line whose way out it sits in. A line
   // only goes in if such a slot exists, so the order always clears the board.
   const genOne = (rand, P) => {
-    const { cols, rows, fill, minLen, maxLen, M, chain } = P, hard = P.t || 0;
-    const N = cols * rows, occ = new Array(N).fill(-1), arrows = [], order = [];
+    const { cols, rows, fill, minLen, straight, chain } = P, hard = P.t || 0;
+    const N = cols * rows, occ = new Int32Array(N).fill(-1), arrows = [], order = [];
     const rayOwners = new Map(); // cell -> ids whose way out passes through it
     const inside = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows;
-    const rayCells = (head, dir) => { const out = []; let x = head[0] + dir[0], y = head[1] + dir[1]; while (inside(x, y)) { out.push(y * cols + x); x += dir[0]; y += dir[1]; } return out; };
-    let filled = 0;
+    let filled = 0, pos = new Map();
     const fit = (body) => {
       const k = body.length, own = new Set(body.map(([a, b]) => b * cols + a));
       const head = body[k - 1], dir = [head[0] - body[k - 2][0], head[1] - body[k - 2][1]];
-      const ray = rayCells(head, dir);
-      if (ray.some((i) => own.has(i))) return null; // would block itself
-      const before = new Set(), after = new Set();
-      for (const i of ray) if (occ[i] >= 0) before.add(occ[i]);
-      for (const i of own) for (const id of rayOwners.get(i) || []) after.add(id);
-      const pos = new Map(order.map((id, i) => [id, i]));
-      let lo = 0, hi = order.length;
-      for (const id of before) lo = Math.max(lo, pos.get(id) + 1);
-      for (const id of after) hi = Math.min(hi, pos.get(id));
+      const ray = [];
+      let x = head[0] + dir[0], y = head[1] + dir[1];
+      while (inside(x, y)) { const i = y * cols + x; if (own.has(i)) return null; ray.push(i); x += dir[0]; y += dir[1]; }
+      let lo = 0, hi = order.length, before = 0, after = 0;
+      for (const i of ray) if (occ[i] >= 0) { before++; lo = Math.max(lo, pos.get(occ[i]) + 1); }
+      for (const i of own) { const ow = rayOwners.get(i); if (ow) for (const id of ow) { after++; hi = Math.min(hi, pos.get(id)); } }
       if (lo > hi) return null;
       return { cells: body, dir, own, ray, before, after, lo, hi };
     };
-    const walk = (s) => {
+    const walk = (s, maxLen) => {
       const cells = [[s % cols, Math.floor(s / cols)]], seen = new Set([s]);
-      const len = minLen + Math.floor(rand() ** 1.7 * (maxLen - minLen + 1));
+      const len = minLen + Math.floor(rand() ** 1.25 * (maxLen - minLen + 1));
+      let d = null;
       while (cells.length < len) {
         const [x, y] = cells[cells.length - 1];
-        const opts = DIRS.map(([dx, dy]) => [x + dx, y + dy]).filter(([a, b]) => inside(a, b) && occ[b * cols + a] < 0 && !seen.has(b * cols + a));
+        const opts = DIRS.filter(([dx, dy]) => inside(x + dx, y + dy) && occ[(y + dy) * cols + x + dx] < 0 && !seen.has((y + dy) * cols + x + dx));
         if (!opts.length) break;
-        const p = opts[Math.floor(rand() * opts.length)];
+        const keep = d && opts.find(([dx, dy]) => dx === d[0] && dy === d[1]);
+        d = keep && rand() < straight ? keep : opts[Math.floor(rand() * opts.length)];
+        const p = [x + d[0], y + d[1]];
         cells.push(p); seen.add(p[1] * cols + p[0]);
       }
       if (cells.length < 2) return null;
@@ -263,28 +264,35 @@ g.bad{animation:shake .32s}
       for (let k = cells.length; k >= 2; k--) for (const src of rand() < 0.5 ? [cells, rev] : [rev, cells]) { const c = fit(src.slice(0, k)); if (c) return c; }
       return null;
     };
-    for (let misses = 0; misses < 150 + N && filled < fill * N; ) {
-      const empty = [], inRay = [];
-      for (let i = 0; i < N; i++) if (occ[i] < 0) { empty.push(i); if (rayOwners.has(i)) inRay.push(i); }
-      if (!empty.length) break;
-      let best = null;
-      for (let m = 0; m < M; m++) {
-        const pool = inRay.length && rand() < chain ? inRay : empty;
-        const c = walk(pool[Math.floor(rand() * pool.length)]);
-        if (!c) continue;
-        // Hard levels: lines that start blocked, that block others, and whose way out is long
-        // (they look free but a far line is in the way). Easy levels: mostly free lines.
-        const blocked = c.before.size > 0, edge = c.ray.length === 0;
-        c.score = (blocked ? 3 * hard - 1 : 1 - hard) + Math.min(c.after.size, 3) * 1.5 * hard + Math.min(c.ray.length, 6) * 0.3 * hard - (edge ? 3 * hard : 0) + c.cells.length * 0.1 + rand() * 0.6;
-        if (!best || c.score > best.score) best = c;
-      }
-      if (!best) { misses++; continue; }
+    const place = (c) => {
       const id = arrows.length;
-      best.cells.forEach(([x, y]) => (occ[y * cols + x] = id));
-      for (const i of best.ray) { if (!rayOwners.has(i)) rayOwners.set(i, []); rayOwners.get(i).push(id); }
-      arrows.push({ id, cells: best.cells, dir: best.dir });
-      order.splice(best.lo + Math.floor(rand() * (best.hi - best.lo + 1)), 0, id);
-      filled += best.cells.length;
+      c.cells.forEach(([x, y]) => (occ[y * cols + x] = id));
+      for (const i of c.ray) { if (!rayOwners.has(i)) rayOwners.set(i, []); rayOwners.get(i).push(id); }
+      arrows.push({ id, cells: c.cells, dir: c.dir });
+      order.splice(c.lo + Math.floor(rand() * (c.hi - c.lo + 1)), 0, id);
+      filled += c.cells.length;
+    };
+    // Main pass: long winding lines, each the trickiest of M tries. Then a pass of short lines fills the gaps.
+    for (const [maxLen, M, cap] of [[P.maxLen, P.M, 40 + N / 3], [3, 3, 30 + N / 2]]) {
+      for (let misses = 0; misses < cap && filled < fill * N; ) {
+        const empty = [], inRay = [];
+        for (let i = 0; i < N; i++) if (occ[i] < 0) { empty.push(i); if (rayOwners.has(i)) inRay.push(i); }
+        if (!empty.length) break;
+        pos = new Map(order.map((id, i) => [id, i]));
+        let best = null;
+        for (let m = 0; m < M; m++) {
+          const pool = inRay.length && rand() < chain ? inRay : empty;
+          const c = walk(pool[Math.floor(rand() * pool.length)], maxLen);
+          if (!c) continue;
+          // Tricky: starts blocked, blocks others, long way out (looks free but a far line is in the way),
+          // not pointing straight off the edge. Beginner levels prefer free lines.
+          const blocked = c.before > 0, edge = c.ray.length === 0;
+          c.score = (blocked ? 3 * hard - 1 : 1 - hard) + Math.min(c.after, 3) * 1.5 * hard + Math.min(c.ray.length, 8) * 0.25 * hard - (edge ? 3 * hard : 0) + c.cells.length * 0.08 + rand() * 0.6;
+          if (!best || c.score > best.score) best = c;
+        }
+        if (!best) { misses++; continue; }
+        place(best);
+      }
     }
     return { cols, rows, arrows, occ };
   };
@@ -312,7 +320,7 @@ g.bad{animation:shake .32s}
     return { cols: lv.cols, rows: lv.rows, arrows: lv.arrows, score: lv.score };
   };
 
-  const VERSION = 'v1.6';
+  const VERSION = 'v1.7';
   $('ver').textContent = 'ArrowFlow ' + VERSION;
   let L, S, anims = 0;
 
@@ -330,14 +338,28 @@ g.bad{animation:shake .32s}
   const ctr = ([x, y]) => [(x + 0.5) * CS, (y + 0.5) * CS];
   const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
   // Open chevron head; its tip sits a little past the last cell's centre.
+  let HL = 14, HW = 7; // arrowhead length and half-width in board units, kept small on screen by sizeStrokes()
   const headD = (x, y, dx, dy) => {
-    const tx = x + dx * 9, ty = y + dy * 9, bx = tx - dx * 9, by = ty - dy * 9;
-    return `M${bx - dy * 8},${by + dx * 8}L${tx},${ty}L${bx + dy * 8},${by - dx * 8}`;
+    const tx = x + dx * (HL + 1), ty = y + dy * (HL + 1), bx = x + dx, by = y + dy;
+    return `M${tx},${ty}L${bx - dy * HW},${by + dx * HW}L${bx + dy * HW},${by - dx * HW}Z`;
   };
   const lineD = (pts, dir) => {
-    const last = pts[pts.length - 1], end = [last[0] + dir[0] * 9, last[1] + dir[1] * 9];
+    const last = pts[pts.length - 1], end = [last[0] + dir[0] * 4, last[1] + dir[1] * 4];
     return 'M' + [...pts.slice(0, -1), end].map((p) => p.join(',')).join('L');
   };
+  // Keep lines thin on screen whatever the board size (1.2-1.8 px) and arrowheads small (at most 8 x 7 px).
+  const sizeStrokes = () => {
+    const svg = $('board'), m = svg.getScreenCTM();
+    if (!m || !m.a || !L) return;
+    const cellPx = CS * m.a, px = Math.max(1.2, Math.min(1.8, cellPx * 0.08));
+    svg.style.setProperty('--sw', (px / m.a).toFixed(3));
+    const hl = Math.min(CS * 0.36, Math.max(5, Math.min(8, cellPx * 0.36)) / m.a), hw = Math.min(CS * 0.18, Math.max(2.6, Math.min(3.6, cellPx * 0.17)) / m.a);
+    if (Math.abs(hl - HL) > 0.01 || Math.abs(hw - HW) > 0.01) {
+      HL = hl; HW = hw;
+      for (const a of L.arrows) if (a.head && !S.gone.includes(a.id)) { const [hx, hy] = ctr(a.cells[a.cells.length - 1]); a.head.setAttribute('d', headD(hx, hy, a.dir[0], a.dir[1])); }
+    }
+  };
+  new ResizeObserver(sizeStrokes).observe($('board'));
 
   const unlocked = () => Math.min(MAX_LEVEL, Math.max(+(store.get('af-unlocked') || 0), +(store.get('arrowflow-level') || 0), +(store.get('unwind-level') || 0), 1));
   const load = (n, keep) => {
@@ -356,13 +378,13 @@ g.bad{animation:shake .32s}
     const svg = $('board');
     svg.innerHTML = '';
     svg.setAttribute('viewBox', `-6 -6 ${L.cols * CS + 12} ${L.rows * CS + 12}`);
-    for (let y = 0; y < L.rows; y++) for (let x = 0; x < L.cols; x++) el('circle', { class: 'dot', cx: (x + 0.5) * CS, cy: (y + 0.5) * CS, r: 1.6 }, svg);
+    requestAnimationFrame(sizeStrokes);
+    if (L.cols <= 12) for (let y = 0; y < L.rows; y++) for (let x = 0; x < L.cols; x++) el('circle', { class: 'dot', cx: (x + 0.5) * CS, cy: (y + 0.5) * CS, r: 1.6 }, svg);
     for (const a of L.arrows) {
       if (S.gone.includes(a.id)) continue;
       const way = ['right', 'left', 'down', 'up'][DIRS.findIndex(([dx, dy]) => dx === a.dir[0] && dy === a.dir[1])];
       const g = el('g', { class: 'arrow', tabindex: 0, role: 'button', 'data-id': a.id, 'aria-label': `Line ${a.id + 1}, points ${way}` }, svg);
       const pts = a.cells.map(ctr);
-      el('path', { class: 'hit', d: 'M' + pts.map((p) => p.join(',')).join('L') }, g);
       a.line = el('path', { class: 'ar', d: lineD(pts, a.dir) }, g);
       const [hx, hy] = pts[pts.length - 1];
       a.head = el('path', { class: 'hd', d: headD(hx, hy, a.dir[0], a.dir[1]) }, g);
@@ -401,7 +423,6 @@ g.bad{animation:shake .32s}
 
   const slideOut = (a, steps, done) => {
     a.g.classList.add('go');
-    a.g.querySelector('.hit').remove();
     if (reduce.matches) return done();
     const pts = a.cells.map(ctr);
     const [hx, hy] = pts[pts.length - 1];
@@ -468,8 +489,6 @@ g.bad{animation:shake .32s}
   const board = $('board');
   let down = null;
   const pick = (e) => {
-    const g = e.target.closest && e.target.closest('g.arrow');
-    if (g && !g.classList.contains('go')) return +g.dataset.id;
     const m = board.getScreenCTM();
     if (!m) return null;
     const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());

@@ -16,7 +16,7 @@ See [CHANGELOG.md](CHANGELOG.md). The current version shows at the bottom of the
 
 ## Features
 
-- 100 levels in six tiers (Warm-up, Easy, Medium, Hard, Expert, Master): more lines on bigger boards (about 10 lines on 5×7 up to about 44 on 12×17), with only a few lines free at the start on hard levels
+- 100 levels in six tiers (Beginner, Challenging, Hard, Expert, Master, Grandmaster): 5 beginner levels, then dense boards of long winding lines from 10×16 up to 22×35 (about 80 lines), with only a few lines free at the start
 - 3 lives per level; unlimited hints in the warm-up, then 3 per level
 - Every level can be solved: the generator keeps a solving order and only adds a line where it fits into that order
 - Full-screen, minimal design: slim header with level and lives, progress bar and move counter, icon dock (Restart, Hint, Skip)

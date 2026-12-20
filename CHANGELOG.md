@@ -2,6 +2,16 @@
 
 Every change gets a version number. The game shows the current one at the bottom of the screen, and each version has a git tag.
 
+## v1.7 (2026-12-20): thin lines, dense challenge boards
+- Thin lines (1.2–1.8 px on screen) with small solid arrowheads, on every board size. The dot grid is hidden on big boards.
+- Levels 1–5 are Beginner: small boards, mostly free lines.
+- From level 6 it gets much harder. The board jumps to 10×16, packed about 90% full with long, winding lines.
+- The board keeps growing to 22×35 by level 100, with about 80 lines and 97% full.
+- Lines go straight more often and run up to 30 cells, so they snake across the board. A second pass fills leftover gaps with short lines.
+- Trickiness is strong from level 6 and at full strength by level 25. Usually only 1–4 lines can move at the start.
+- Tiers renamed: Beginner, Challenging, Hard, Expert, Master, Grandmaster.
+- Taps always pick the nearest line, which is more accurate on dense boards.
+
 ## v1.6 (2026-12-20): much harder sooner, relaxing music
 - Difficulty split in two:
   - Puzzle trickiness ramps quickly after the warm-up: about half strength by level 12 and full by level 30.

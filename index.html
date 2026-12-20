@@ -42,7 +42,7 @@ g.arrow:focus-visible .ar,g.arrow:focus-visible .hd{stroke:var(--acc);stroke-wid
 g.hint .ar,g.hint .hd{stroke:var(--acc);animation:glow 1s ease-in-out 2}
 g.go .ar,g.go .hd{stroke:var(--acc)}
 g.press .ar,g.press .hd{stroke:var(--acc);stroke-width:5.5}
-.ver{font:500 11px Inter,sans-serif;color:var(--mute);margin-left:2px;align-self:flex-end;padding-bottom:2px}
+.ver{margin:12px 0 0;text-align:center;font:500 11px Inter,sans-serif;color:var(--mute);letter-spacing:.02em;font-variant-numeric:tabular-nums}
 g.bad .ar,g.bad .hd{stroke:var(--bad)}
 g.bad{animation:shake .32s}
 .tip{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;padding:9px 14px;border-radius:999px;white-space:nowrap;box-shadow:var(--shadow);transition:opacity .3s}
@@ -79,7 +79,7 @@ g.bad{animation:shake .32s}
 <body>
 <div class="app">
   <header>
-    <div class="logo"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 17V9a4 4 0 0 1 4-4h8M13 2l3 3-3 3" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>ArrowFlow<span class="ver" id="ver"></span></div>
+    <div class="logo"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 17V9a4 4 0 0 1 4-4h8M13 2l3 3-3 3" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>ArrowFlow</div>
     <div class="lvl"><small>Level</small><b id="lvl">1</b></div>
     <div class="lives" id="lives" role="img" aria-label="3 lives left"><i></i><i></i><i></i></div>
   </header>
@@ -93,6 +93,7 @@ g.bad{animation:shake .32s}
     <button id="hint" class="main" aria-label="Show a hint"><span><svg viewBox="0 0 20 20"><path d="M10 2.5a5 5 0 0 0-2.8 9.1V14h5.6v-2.4A5 5 0 0 0 10 2.5zM8 17h4"/></svg></span>Hint</button>
     <button id="skip" aria-label="Skip to next level"><span><svg viewBox="0 0 20 20"><path d="M5 4l6 6-6 6M14 4v12"/></svg></span>Skip</button>
   </nav>
+  <p class="ver" id="ver"></p>
 </div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
@@ -151,8 +152,8 @@ g.bad{animation:shake .32s}
     return { cols, rows, arrows };
   };
 
-  const VERSION = 'v1.2';
-  $('ver').textContent = VERSION;
+  const VERSION = 'v1.3';
+  $('ver').textContent = 'ArrowFlow ' + VERSION;
   let L, S, anims = 0;
 
   const blocker = (a) => {

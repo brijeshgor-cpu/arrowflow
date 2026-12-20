@@ -12,7 +12,7 @@ To host it for free, turn on GitHub Pages (Settings → Pages → Deploy from br
 
 ## Versions
 
-See [CHANGELOG.md](CHANGELOG.md). The current version shows next to the game's name.
+See [CHANGELOG.md](CHANGELOG.md). The current version shows at the bottom of the screen.
 
 ## Features
 

@@ -1,6 +1,9 @@
 # Changelog
 
-Every change gets a version number. The game shows the current one next to its name, and each version has a git tag.
+Every change gets a version number. The game shows the current one at the bottom of the screen, and each version has a git tag.
+
+## v1.3 (2026-12-20): version at the bottom
+- The version number moved from the header to a small line under the controls.
 
 ## v1.2 (2026-12-20): smoother tapping
 - Taps work while another line is still sliding out. Before, the game ignored taps for up to about 0.8 s after each move, so a quick second tap had to be repeated.

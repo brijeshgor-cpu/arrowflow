@@ -337,7 +337,9 @@ g.bad{animation:shake .32s}
     return { cols: lv.cols, rows: lv.rows, arrows: lv.arrows, score: lv.score };
   };
 
-  const VERSION = 'v1.9';
+  const VERSION = 'v1.10';
+  // Try any level with ?level=N (a test run: clearing it doesn't change your saved progress).
+  let TRIAL = Math.min(MAX_LEVEL, Math.max(0, +new URLSearchParams(location.search).get('level') | 0));
   $('ver').textContent = 'ArrowFlow ' + VERSION;
   let L, S, anims = 0;
 
@@ -418,7 +420,7 @@ g.bad{animation:shake .32s}
   const hud = () => {
     const total = L.arrows.length;
     $('lvl').textContent = S.level;
-    $('tier').textContent = tierOf(S.level);
+    $('tier').textContent = tierOf(S.level) + (TRIAL && S.level === TRIAL ? ' · test' : '');
     const hl = hintsFor(S.level) - S.hints;
     $('hintN').textContent = hl === Infinity ? '' : hl;
     $('hint').disabled = hl <= 0;
@@ -492,6 +494,12 @@ g.bad{animation:shake .32s}
       a.g.remove(); anims--;
       if (L !== lv) return;
       if (S.gone.length === L.arrows.length && anims === 0) {
+        if (TRIAL && S.level === TRIAL) {
+          buzz([15, 60, 15]); Sound.fx('clear'); hud();
+          const own = Math.min(MAX_LEVEL, +(store.get('arrowflow-level') || store.get('unwind-level')) || 1);
+          sheet({ title: `Level ${S.level} cleared`, text: 'This was a test run, so your saved progress hasn\'t changed.', stars: S.lives, stats: [[L.arrows.length, 'lines'], [S.moves, 'moves'], [S.lives, S.lives === 1 ? 'life left' : 'lives left']], btn: `Back to your level ${own}`, fn: () => { TRIAL = 0; history.replaceState(null, '', location.pathname); load(own); }, ghost: true });
+          return;
+        }
         const nxt = Math.min(MAX_LEVEL, S.level + 1);
         store.set('arrowflow-level', String(nxt));
         store.set('af-unlocked', String(Math.max(unlocked(), nxt)));
@@ -670,7 +678,8 @@ g.bad{animation:shake .32s}
 
   const start = (d) => {
     const lv = Math.min(MAX_LEVEL, +(store.get('arrowflow-level') || store.get('unwind-level')) || 1);
-    if (d && d.level) load(d.level, { level: d.level, gone: d.gone || [], lives: d.lives ?? 3, moves: d.moves || 0, hints: d.hints || 0 });
+    if (TRIAL) load(TRIAL);
+    else if (d && d.level) load(d.level, { level: d.level, gone: d.gone || [], lives: d.lives ?? 3, moves: d.moves || 0, hints: d.hints || 0 });
     else load(lv);
   };
   window.claude?.hot?.snapshot(() => S);

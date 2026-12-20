@@ -10,6 +10,8 @@ Open `index.html` in any browser. There's no build step and nothing to install.
 
 To host it for free, turn on GitHub Pages (Settings → Pages → Deploy from branch → `main`, folder `/`).
 
+To try any level without changing your progress, add `?level=N` to the address, e.g. `https://brijeshgor-cpu.github.io/arrowflow/?level=100`.
+
 ## Versions
 
 See [CHANGELOG.md](CHANGELOG.md). The current version shows in Settings.

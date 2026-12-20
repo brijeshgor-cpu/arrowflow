@@ -2,6 +2,10 @@
 
 Every change gets a version number. The game shows the current one in Settings, and each version has a git tag.
 
+## v1.10 (2026-12-20): try any level
+- Add `?level=N` to the address to try any level (for example `?level=100`). It shows "· test" next to the tier.
+- A test run never changes your saved level, unlocked levels or best level. Clearing it offers "Back to your level N".
+
 ## v1.9 (2026-12-20): full-screen board, Settings, themes
 - The board takes almost the whole screen. The header is one slim row: level and tier, lives, and three small icons (Hint with a count badge, Restart, Settings).
 - Settings (gear icon) holds:

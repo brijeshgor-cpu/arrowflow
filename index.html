@@ -345,7 +345,7 @@ g.bad{animation:shake .32s}
     return { cols: lv.cols, rows: lv.rows, arrows: lv.arrows, score: lv.score };
   };
 
-  const VERSION = 'v1.12';
+  const VERSION = 'v1.13';
   // Try any level with ?level=N (a test run: clearing it doesn't change your saved progress).
   let TRIAL = Math.min(MAX_LEVEL, Math.max(0, +new URLSearchParams(location.search).get('level') | 0));
   $('ver').textContent = 'ArrowFlow ' + VERSION;
@@ -428,7 +428,24 @@ g.bad{animation:shake .32s}
     hud();
   };
 
+  // Save the level in progress (lines cleared, lives, moves, hints) after every change, so closing the
+  // app and coming back continues where you left off. The board's fingerprint guards against a changed level.
+  const sig = (lv) => { let h = lv.arrows.length; for (const a of lv.arrows) for (const [x, y] of a.cells) h = (Math.imul(h, 31) + x * 97 + y + 1) | 0; return h; };
+  const persist = () => {
+    if (!L || !S || (TRIAL && S.level === TRIAL)) return;
+    if (S.lives <= 0 || S.gone.length === L.arrows.length) { store.set('af-save', ''); return; }
+    store.set('af-save', JSON.stringify({ level: S.level, gone: S.gone, lives: S.lives, moves: S.moves, hints: S.hints, sig: sig(L) }));
+  };
+  const savedGame = (n) => {
+    try {
+      const d = JSON.parse(store.get('af-save') || 'null');
+      if (!d || d.level !== n || !d.gone?.length || d.lives <= 0) return null;
+      if (d.sig !== sig(build(n))) return null;
+      return { level: n, gone: d.gone, lives: d.lives, moves: d.moves || 0, hints: d.hints || 0 };
+    } catch (e) { return null; }
+  };
   const hud = () => {
+    persist();
     const total = L.arrows.length;
     $('lvl').textContent = S.level;
     $('tier').textContent = tierOf(S.level) + (TRIAL && S.level === TRIAL ? ' · test' : '');
@@ -688,11 +705,16 @@ g.bad{animation:shake .32s}
   addEventListener('pointerdown', firstTouch, true);
   document.addEventListener('visibilitychange', () => { if (document.hidden) Sound.sleep(); else Sound.wake(); });
 
+  const toast = (t) => { const e = $('tip'); e.textContent = t; e.classList.remove('off'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.add('off'), 3200); };
   const start = (d) => {
     const lv = Math.min(MAX_LEVEL, +(store.get('arrowflow-level') || store.get('unwind-level')) || 1);
     if (TRIAL) load(TRIAL);
     else if (d && d.level) load(d.level, { level: d.level, gone: d.gone || [], lives: d.lives ?? 3, moves: d.moves || 0, hints: d.hints || 0 });
-    else load(lv);
+    else {
+      const sv = savedGame(lv);
+      load(lv, sv);
+      if (sv) toast(`Welcome back: level ${lv}, ${sv.gone.length} of ${L.arrows.length} lines cleared`);
+    }
   };
   window.claude?.hot?.snapshot(() => S);
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);

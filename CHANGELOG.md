@@ -2,6 +2,13 @@
 
 Every change gets a version number. The game shows the current one in Settings, and each version has a git tag.
 
+## v1.13 (2026-12-21): save and continue
+- The level in progress saves itself after every move: lines cleared, lives, moves and hints used.
+- Close the app or reload and you continue exactly where you left off, with a "Welcome back: level N, X of Y lines cleared" note.
+- Restart starts the level fresh. Clearing a level or running out of lives clears the save.
+- Test runs (`?level=N`) never touch your saved game.
+- If a future update changes a level's layout, the old save for that level is ignored and the level starts fresh (each save carries the board's fingerprint).
+
 ## v1.12 (2026-12-21): app icon
 - New app icon: a dark tile with the dot grid, one winding green line and two white lines, each ending in an arrowhead.
 - Used for the browser tab, "Add to Home Screen" on iPhone (`apple-touch-icon`, 180 px), and Android and desktop installs (`manifest.webmanifest`, 192 px and 512 px). Opened from the home screen, the game runs full screen with no browser bar.

@@ -2,6 +2,11 @@
 
 Every change gets a version number. The game shows the current one in Settings, and each version has a git tag.
 
+## v1.21 (2026-12-21): line colours
+- **Settings → Lines:** pick the colour of the lines: Default (black in light mode, white in dark), Red, Orange, Amber, Green, Blue, Purple or Pink. Each colour has its own shade for light and dark mode. Saved on the device.
+- Default looks exactly as before.
+- With a colour picked, the hinted and pressed line shows in black or white so it stands out. With red lines, a wrong tap flashes black or white instead of red.
+
 ## v1.20 (2026-12-21): 500 levels
 - **Classic now has 500 levels.** Two new tiers: **Legend** (251–375) and **Mythic** (376–500).
 - Levels 1–250 are unchanged, and so are the dailies. Saves, stars and stats carry over. If you had already cleared level 250, you continue at 251.

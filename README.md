@@ -20,7 +20,7 @@ See [CHANGELOG.md](CHANGELOG.md). The current version shows in Settings.
 
 ## Features
 
-- 250 levels in six tiers (Beginner, Challenging, Hard, Expert, Master, Grandmaster): 5 beginner levels, then dense boards of long winding lines from 14×22 (about 60 lines) growing to 25×40 (about 100 lines) by level 100. After that the board stops growing and difficulty comes from depth: longer chains of lines blocking each other, with often only one line free at a time
+- 500 levels in eight tiers (Beginner, Challenging, Hard, Expert, Master, Grandmaster, Legend, Mythic): 5 beginner levels, then dense boards of long winding lines from 14×22 (about 60 lines) growing to 25×40 (about 100 lines) by level 100. After that the board stops growing and difficulty comes from depth: longer chains of lines blocking each other, with often only one line free at a time. From 251 the board grows a little again, to 29×46 at level 500, to make room for longer chains
 - Main menu with Classic (and your save), Daily puzzle, Settings and Stats
 - Daily puzzle (level 70–120 difficulty, new every day, separate from the classic levels) with a global fastest-time leaderboard (`worker/`)
 - Your stats: progress, stars, accuracy, time played, daily streaks and best rank

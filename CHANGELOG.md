@@ -2,6 +2,20 @@
 
 Every change gets a version number. The game shows the current one in Settings, and each version has a git tag.
 
+## v1.20 (2026-12-21): 500 levels
+- **Classic now has 500 levels.** Two new tiers: **Legend** (251–375) and **Mythic** (376–500).
+- Levels 1–250 are unchanged, and so are the dailies. Saves, stars and stats carry over. If you had already cleared level 250, you continue at 251.
+- 251–500 follow the same rules: difficulty from depth (longer chains of lines blocking each other), and two shaped boards in every ten levels, each shape about once every 50 levels.
+- A 25×40 board runs out of room at about 60 steps, so from 251 the board grows a little, to 29×46 at level 500:
+
+  | Level | Board | Lines | Steps (longest blocker chain) |
+  |---|---|---|---|
+  | 250 | 25×40 | 122 | 56 |
+  | 300 | 26×42 | 123 | 60 |
+  | 375 | 27×43 | 145 | 64 |
+  | 435 | 28×45 | 152 | 67 |
+  | 495 | 29×46 | 159 | 73 |
+
 ## v1.19 (2026-12-21): difficulty from depth, not size
 - **Deeper puzzles:** the generator now tracks, for every line, how long the chain of lines blocking it is. From level 6 it increasingly prefers lines that extend the longest chains and keep each step narrow, so later levels need more tracing of what blocks what.
 - **Boards stop growing at level 100** (25×40, about 100–115 lines). Levels 100–250 get harder through depth instead of size, with much less scrolling on a phone.

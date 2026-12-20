@@ -170,7 +170,7 @@ body:not(.daily) #lbBtn{display:none}
     </div>
     <section class="mode">
       <div class="mh"><h2>Classic</h2><span class="tag" id="mcTier">Beginner</span></div>
-      <p>250 levels from Beginner to Grandmaster. Three lives and a few hints a level. Progress saves as you play.</p>
+      <p>500 levels from Beginner to Mythic. Three lives and a few hints a level. Progress saves as you play.</p>
       <div class="mstat" id="mcStat"></div>
       <button class="go" id="mcGo">Play</button>
       <button class="lnk" id="mcNew" hidden>Start again</button>
@@ -364,8 +364,9 @@ body:not(.daily) #lbBtn{display:none}
 
   // Difficulty curve over 100 levels. 1-5 warm up; from 6 the grid, density, line length and
   // how tangled the lines are all rise smoothly to level 100.
-  const MAX_LEVEL = 250;
-  const TIERS = [[5, 'Beginner'], [30, 'Challenging'], [70, 'Hard'], [120, 'Expert'], [180, 'Master'], [250, 'Grandmaster']];
+  const MAX_LEVEL = 500;
+  const CURVE = 250; // the difficulty curve was set over 250 levels; 251-500 carry it on (depth above 1), so 1-250 never change
+  const TIERS = [[5, 'Beginner'], [30, 'Challenging'], [70, 'Hard'], [120, 'Expert'], [180, 'Master'], [250, 'Grandmaster'], [375, 'Legend'], [500, 'Mythic']];
   const tierOf = (n) => TIERS.find(([m]) => n <= m)[1];
   const hintsFor = (n) => (n <= 5 ? Infinity : 3);
   // Difficulty. 1-5 beginner boards. From 6 the board is 14x22 packed with long, winding lines and grows
@@ -375,13 +376,18 @@ body:not(.daily) #lbBtn{display:none}
   //   straight: chance a line keeps going straight   M: options tried per line (keeps the trickiest)
   //   chain: chance a new line starts in another line's way out   t: trickiness 0-1
   const params = (n, legacy) => {
-    if (legacy) { const z = (n - 6) / (MAX_LEVEL - 6), h = Math.min(1, (n - 5) / 20) ** 0.5, cols = Math.round(14 + 22 * z ** 0.7); return { cols, rows: Math.round(cols * 1.6), fill: 0.92 + 0.05 * z, minLen: 2, maxLen: 10 + Math.round(30 * z), straight: 0.62, M: 6 + Math.round(8 * h), chain: 0.55 + 0.4 * h, K: 2, pick: 1, t: 0.6 + 0.4 * h, dec: Math.min(1, (n - 5) / 50) ** 0.6, legacy: 1 }; } // v1.18 rules, for dailies up to DEPTH_DAY
+    if (legacy) { const z = (n - 6) / (CURVE - 6), h = Math.min(1, (n - 5) / 20) ** 0.5, cols = Math.round(14 + 22 * z ** 0.7); return { cols, rows: Math.round(cols * 1.6), fill: 0.92 + 0.05 * z, minLen: 2, maxLen: 10 + Math.round(30 * z), straight: 0.62, M: 6 + Math.round(8 * h), chain: 0.55 + 0.4 * h, K: 2, pick: 1, t: 0.6 + 0.4 * h, dec: Math.min(1, (n - 5) / 50) ** 0.6, legacy: 1 }; } // v1.18 rules, for dailies up to DEPTH_DAY
     if (n <= 5) { const cols = [5, 6, 6, 7, 7][n - 1]; return { cols, rows: Math.round(cols * 1.45), fill: 0.62 + n * 0.04, minLen: 2, maxLen: [3, 4, 4, 5, 6][n - 1], straight: 0.5, M: 1, chain: 0, K: 2, pick: 0, t: 0 }; }
     const z = Math.min(1, (n - 6) / 94);                    // board size: 14x22 at level 6, capped at 25x40 from level 100
     const h = Math.min(1, (n - 5) / 20) ** 0.5;             // trickiness: strong from the start, full by level 25
-    const deep = ((n - 5) / (MAX_LEVEL - 5)) ** 0.8;        // depth: how hard lines are pushed into long chains of blockers, 0 to 1
+    const deep = ((n - 5) / (CURVE - 5)) ** 0.8;            // depth: how hard lines are pushed into long chains of blockers, 0 to 1 at 250, about 1.75 at 500
     const cols = Math.round(14 + 11 * z ** 0.7);
-    return { cols, rows: Math.round(cols * 1.6), fill: 0.92 + 0.04 * z, minLen: 2, maxLen: 10 + Math.round(12 * z), straight: 0.62, M: 6 + Math.round(8 * h + 10 * deep), chain: 0.55 + 0.4 * h, K: n >= 20 ? 2 + Math.round(4 * deep) : 1, pick: 1, t: 0.6 + 0.4 * h, dec: Math.min(1, (n - 5) / 50) ** 0.6, deep };
+    const P0 = { cols, rows: Math.round(cols * 1.6), fill: 0.92 + 0.04 * z, minLen: 2, maxLen: 10 + Math.round(12 * z), straight: 0.62, M: 6 + Math.round(8 * h + 10 * deep), chain: 0.55 + 0.4 * h, K: n >= 20 ? 2 + Math.round(4 * Math.min(1, deep)) : 1, pick: 1, t: 0.6 + 0.4 * h, dec: Math.min(1, (n - 5) / 50) ** 0.6, deep };
+    if (n <= CURVE) return P0;
+    // 251-500: a 25x40 board runs out of room for longer chains (about 60 steps), so it grows a little
+    // (to 29x46 at 500) while the depth push keeps rising. K stays at 5 to keep builds quick on a phone.
+    const c = P0.cols + Math.round(4 * (n - CURVE) / (MAX_LEVEL - CURVE));
+    return Object.assign(P0, { cols: c, rows: Math.round(c * 1.6), K: 5 });
   };
 
   // Every level is solvable. The generator keeps a solving order and inserts each new line into it:
@@ -548,7 +554,7 @@ body:not(.daily) #lbBtn{display:none}
   };
   /* GEN:END */
 
-  const VERSION = 'v1.19';
+  const VERSION = 'v1.20';
   // Try any level with ?level=N (a test run: clearing it doesn't change your saved progress).
   let TRIAL = Math.min(MAX_LEVEL, Math.max(0, +new URLSearchParams(location.search).get('level') | 0));
   $('ver').textContent = 'ArrowFlow ' + VERSION;
@@ -593,6 +599,8 @@ body:not(.daily) #lbBtn{display:none}
   new ResizeObserver(sizeStrokes).observe($('board'));
 
   const unlocked = () => Math.min(MAX_LEVEL, Math.max(+(store.get('af-unlocked') || 0), +(store.get('arrowflow-level') || 0), +(store.get('unwind-level') || 0), 1));
+  // v1.20 added levels 251-500: anyone who had already cleared level 250 moves on to 251.
+  if (+(store.get('af-best') || 0) >= 250 && unlocked() < 251) { store.set('af-unlocked', '251'); if (+(store.get('arrowflow-level') || 0) === 250) store.set('arrowflow-level', '251'); }
   let MODE = 'classic';
   const utcDay = () => Math.floor(Date.now() / 86400000);
   const load = (n, keep) => {

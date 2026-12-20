@@ -24,6 +24,7 @@ See [CHANGELOG.md](CHANGELOG.md). The current version shows in Settings.
 - Main menu with Classic (and your save), Daily puzzle, Settings and Stats
 - Daily puzzle (level 70–120 difficulty, new every day, separate from the classic levels) with a global fastest-time leaderboard (`worker/`)
 - Your stats: progress, stars, accuracy, time played, daily streaks and best rank
+- Shaped boards: two classic levels in every ten (from level 6), and about one daily in five, are a heart, diamond, circle, ring, cross, hourglass, two blocks, arch, steps or wave
 - Decoy corridors: from level 20 many lines look free but are blocked further down their way out
 - Dot grid on every board showing empty squares
 - Full-screen board: squares stay at least 26 px and big boards scroll; pinch (or ctrl/⌘ + wheel) to resize

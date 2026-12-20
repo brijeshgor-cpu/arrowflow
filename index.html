@@ -387,6 +387,7 @@ body:not(.daily) #lbBtn{display:none}
     const { cols, rows, fill, minLen, straight, chain } = P, hard = P.t || 0;
     const N = cols * rows, occ = new Int32Array(N).fill(-1), arrows = [], order = [];
     const resv = new Uint8Array(N); let nres = 0; // corridor cells kept empty, so a blocked line can look free
+    if (P.mask) for (let i = 0; i < N; i++) if (!P.mask[i]) { resv[i] = 1; nres++; } // shaped board: only the shape gets lines
     const dec = P.dec || 0;
     const rayOwners = new Map(); // cell -> ids whose way out passes through it
     const inside = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows;
@@ -454,7 +455,7 @@ body:not(.daily) #lbBtn{display:none}
         place(best);
       }
     }
-    return { cols, rows, arrows, occ };
+    return { cols, rows, arrows, occ, mask: P.mask || null };
   };
   // How hard a board is: how few lines can move at the start, and how many rounds it takes
   // to clear it if you remove every free line each round (the longest chain of blockers).
@@ -472,27 +473,65 @@ body:not(.daily) #lbBtn{display:none}
     }
     return depth + 6 * (1 - free0 / arrows.length) + arrows.length * 0.2 + 40 * decoy / arrows.length;
   };
+  // Shaped boards, to mix things up: the lines fill a shape instead of the whole rectangle. Lines still
+  // slide out through the empty space around it. u and v run from -1 to 1 across the board; a is rows ÷ cols.
+  const SHAPES = {
+    heart: { a: 1, f: (u, v) => Math.hypot(Math.abs(u) - 0.48, v + 0.47) <= 0.52 || (v >= -0.47 && Math.abs(u) <= 0.98 * (1 - (v + 0.47) / 1.47) + 0.02) },
+    diamond: { a: 1.3, f: (u, v) => Math.abs(u) + Math.abs(v) <= 1.04 },
+    circle: { a: 1, f: (u, v) => u * u + v * v <= 1.02 },
+    ring: { a: 1, f: (u, v) => { const r = u * u + v * v; return r <= 1.02 && r >= 0.16; } },
+    cross: { a: 1.2, f: (u, v) => Math.abs(u) <= 0.4 || Math.abs(v) <= 0.36 },
+    hourglass: { a: 1.35, f: (u, v) => Math.abs(u) <= Math.abs(v) * 0.92 + 0.14 },
+    blocks: { a: 1.4, f: (u, v) => (u <= 0.3 && v <= 0.12) || (u >= -0.3 && v >= -0.12) },
+    arch: { a: 1.25, f: (u, v) => !(Math.abs(u) < 0.42 && v > -0.2) },
+    steps: { a: 1.3, f: (u, v) => v >= -1 + (Math.floor((u + 1) * 2) / 4) * 1.4 || Math.abs(u) > 1 },
+    wave: { a: 1.3, f: (u, v) => Math.abs(v - 0.38 * Math.sin(u * Math.PI * 1.2)) <= 0.62 },
+  };
+  const SHAPE_IDS = Object.keys(SHAPES);
+  const shaped = (P, id) => {
+    const S0 = SHAPES[id];
+    let hit = 0; for (let i = 0; i < 40; i++) for (let j = 0; j < 40; j++) if (S0.f((i + 0.5) / 20 - 1, (j + 0.5) / 20 - 1)) hit++;
+    const cov = hit / 1600, cols = Math.round(P.cols * Math.min(1.25, Math.sqrt(1.6 / (S0.a * cov)))), rows = Math.max(6, Math.round(cols * S0.a));
+    const mask = new Uint8Array(cols * rows);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) mask[y * cols + x] = S0.f((x + 0.5) / cols * 2 - 1, (y + 0.5) / rows * 2 - 1) ? 1 : 0;
+    return Object.assign({}, P, { cols, rows, mask, shape: id });
+  };
+  // Classic: from level 6, two levels in every ten (at random places in each ten) are shaped.
+  const shapeOf = (n) => {
+    if (n <= 5) return null;
+    const b = Math.floor((n - 1) / 10), r = rng(b * 7907 + 1213), i = Math.floor(r() * 10);
+    let j = Math.floor(r() * 9); if (j >= i) j++;
+    const k = (n - 1) % 10;
+    if (k !== i && k !== j) return null;
+    // Rotate through every shape (a shuffled order per 50 levels) so each turns up evenly.
+    const cyc = Math.floor(b / 5), ord = SHAPE_IDS.map((s, q) => [rng(cyc * 6007 + q * 131 + 5)(), s]).sort((x, y) => x[0] - y[0]);
+    return ord[(b % 5) * 2 + (k === Math.min(i, j) ? 0 : 1)][1];
+  };
   const build = (n) => {
-    const P = params(n);
+    let P = params(n);
+    const sh = shapeOf(n); if (sh) P = shaped(P, sh);
     const cands = [];
     for (let k = 0; k < P.K; k++) { const lv = genOne(rng(n * 7919 + 13 + k * 104729), P); lv.score = rate(lv); cands.push(lv); }
     cands.sort((a, b) => a.score - b.score);
     const lv = cands[Math.round(P.pick * (cands.length - 1))];
-    return { cols: lv.cols, rows: lv.rows, arrows: lv.arrows, score: lv.score };
+    return { cols: lv.cols, rows: lv.rows, arrows: lv.arrows, score: lv.score, mask: lv.mask, shape: P.shape || null };
   };
   // Daily puzzle: one board a day for everyone (by UTC date), at a random level-70 to level-120 difficulty,
   // from its own seeds and shapes, so it never repeats a classic level.
   const DAILY_START = 20807; // UTC day of Daily #1 (20 Dec 2026)
   const dailyLevel = (day) => 70 + Math.floor(rng(day * 7349 + 31)() * 51);
   const buildDaily = (day) => {
-    const P = Object.assign({}, params(dailyLevel(day))), r = rng(day * 15485863 + 7);
+    let P = Object.assign({}, params(dailyLevel(day))), r = rng(day * 15485863 + 7);
     P.rows = Math.round(P.cols * (1.45 + r() * 0.3));
+    // about one day in five is a shaped board (from Daily #2)
+    const rs = rng(day * 2246822519 + 3), pickS = rs() < 0.2, sid = SHAPE_IDS[(day * 3 + Math.floor(day / 10)) % SHAPE_IDS.length];
+    if (day > DAILY_START && pickS) P = shaped(P, sid);
     const cands = [0, 1].map((k) => { const lv = genOne(rng(day * 104723 + 9001 + k * 7919), P); lv.score = rate(lv); return lv; }).sort((a, b) => b.score - a.score);
-    return { cols: cands[0].cols, rows: cands[0].rows, arrows: cands[0].arrows, score: cands[0].score };
+    return { cols: cands[0].cols, rows: cands[0].rows, arrows: cands[0].arrows, score: cands[0].score, mask: cands[0].mask, shape: P.shape || null };
   };
   /* GEN:END */
 
-  const VERSION = 'v1.17';
+  const VERSION = 'v1.18';
   // Try any level with ?level=N (a test run: clearing it doesn't change your saved progress).
   let TRIAL = Math.min(MAX_LEVEL, Math.max(0, +new URLSearchParams(location.search).get('level') | 0));
   $('ver').textContent = 'ArrowFlow ' + VERSION;
@@ -575,7 +614,7 @@ body:not(.daily) #lbBtn{display:none}
     // Dot grid on every board: shows the empty squares (and each line's path once it's gone).
     DOTS = [];
     const dg = el('g', { 'aria-hidden': 'true' }, svg), dr = L.cols <= 12 ? 1.8 : 2.6;
-    for (let y = 0; y < L.rows; y++) for (let x = 0; x < L.cols; x++) { const id = GRID[y * L.cols + x]; DOTS.push(el('circle', { class: id >= 0 && !GONE.has(id) ? 'dot hid' : 'dot', cx: (x + 0.5) * CS, cy: (y + 0.5) * CS, r: dr }, dg)); }
+    for (let y = 0; y < L.rows; y++) for (let x = 0; x < L.cols; x++) { const id = GRID[y * L.cols + x]; if (L.mask && !L.mask[y * L.cols + x]) { DOTS.push(null); continue; } DOTS.push(el('circle', { class: id >= 0 && !GONE.has(id) ? 'dot hid' : 'dot', cx: (x + 0.5) * CS, cy: (y + 0.5) * CS, r: dr }, dg)); }
     for (const a of L.arrows) {
       if (GONE.has(a.id)) continue;
       const way = ['right', 'left', 'down', 'up'][DIRS.findIndex(([dx, dy]) => dx === a.dir[0] && dy === a.dir[1])];
@@ -658,7 +697,7 @@ body:not(.daily) #lbBtn{display:none}
   const dotWave = () => {
     if (reduce.matches) return;
     const cx = (L.cols - 1) / 2, cy = (L.rows - 1) / 2, maxd = Math.hypot(cx, cy) || 1;
-    DOTS.forEach((d, i) => { const x = i % L.cols, y = (i / L.cols) | 0; d.style.animationDelay = (Math.hypot(x - cx, y - cy) / maxd * 1.4).toFixed(2) + 's'; d.classList.remove('wave'); void d.getBBox; d.classList.add('wave'); });
+    DOTS.forEach((d, i) => { if (!d) return; const x = i % L.cols, y = (i / L.cols) | 0; d.style.animationDelay = (Math.hypot(x - cx, y - cy) / maxd * 1.4).toFixed(2) + 's'; d.classList.remove('wave'); void d.getBBox; d.classList.add('wave'); });
   };
   const slideOut = (a, steps, done) => {
     a.g.classList.add('go');

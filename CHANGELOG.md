@@ -2,6 +2,14 @@
 
 Every change gets a version number. The game shows the current one in Settings, and each version has a git tag.
 
+## v1.18 (2026-12-21): shaped boards
+- **Shaped boards** in both modes: heart, diamond, circle, ring, cross, hourglass, two blocks, arch, steps and wave. The lines and the dot grid fill only the shape.
+  - **Classic:** from level 6, two levels in every ten, at random places in each ten. Every shape turns up about once every 50 levels (48 shaped levels in all).
+  - **Daily:** about one day in four or five, from puzzle #2. Today's puzzle (#1) is unchanged.
+  - Shaped boards are a little bigger to make room for the shape, with somewhat fewer lines (about 50–115). Decoys still apply.
+- About one classic level in five changed (the shaped ones). A save on one of those levels starts the level fresh.
+- The leaderboard server was updated to rebuild shaped dailies.
+
 ## v1.17 (2026-12-21): main menu, daily at level 70–120
 - **Main menu**, shown when the game opens and from the new menu button (top left; a red dot means today's daily is waiting):
   - **Classic:** a short description, your tier and your save ("Level 40 saved: 5 of 81 lines cleared, 3 lives left"), with Continue or Play and "Start level N again".

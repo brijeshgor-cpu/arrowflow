@@ -73,6 +73,29 @@ g.bad{animation:shake .32s}
 .info .stats{margin-bottom:4px}
 .tierbar{height:6px;border-radius:9px;background:var(--soft);overflow:hidden}.tierbar div{height:100%;background:var(--acc);border-radius:9px}
 .mid{display:flex;justify-content:center}
+.lft{display:flex;align-items:center;gap:6px;margin-left:-6px}
+.menu{position:fixed;inset:0;z-index:5;background:var(--bg);overflow:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 18px) calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 18px);animation:in .35s cubic-bezier(.2,.8,.2,1)}
+.menu[hidden]{display:none}
+.mwrap{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.brand{text-align:center;margin-bottom:6px}
+.brand svg{width:60px;height:60px;border-radius:17px;box-shadow:var(--shadow)}
+.brand h1{margin:8px 0 2px;font:700 28px 'Space Grotesk',sans-serif;letter-spacing:-.03em}
+.brand p{margin:0 auto;max-width:330px;color:var(--mute);font-size:14px}
+.mode{background:var(--raise);border-radius:22px;padding:16px 16px 8px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 12px 30px -18px rgba(0,0,0,.3)}
+.mh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mode h2{margin:0;font:700 21px 'Space Grotesk',sans-serif;letter-spacing:-.02em}
+.tag{font:600 12px Inter,sans-serif;color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,transparent);padding:4px 9px;border-radius:99px;white-space:nowrap}
+.mode p{margin:8px 0 10px;color:var(--mute);font-size:14px;line-height:1.45}
+.mstat{font-size:13px;font-weight:600;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.mode .go{width:100%;height:50px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font:600 16px Inter,sans-serif;cursor:pointer}
+.mode .go.done{background:var(--soft);color:var(--ink)}
+.mode .lnk{display:block;margin:4px auto 0;height:38px;border:0;background:none;color:var(--mute);font:500 14px Inter,sans-serif;cursor:pointer}
+.mode .lnk[hidden]{display:none}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mrow button{height:50px;border:0;border-radius:14px;background:var(--raise);color:var(--ink);font:600 15px Inter,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05),0 10px 24px -18px rgba(0,0,0,.3)}
+.mrow svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mode .go:focus-visible,.mode .lnk:focus-visible,.mrow button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.scrim,.sheet{z-index:6}
 .timer{display:none;align-items:baseline;gap:5px;font:700 18px 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .timer small{font:600 11px Inter,sans-serif;color:var(--bad)}
 body.daily .timer{display:flex}body.daily .lives,body.daily #hint,body.daily #restart{display:none}
@@ -123,13 +146,12 @@ body:not(.daily) #lbBtn{display:none}
 <body>
 <div class="app">
   <header>
-    <div class="lvl"><b id="lvl">1</b><small id="tier">Beginner</small></div>
+    <div class="lft"><button class="ic" id="menuBtn" aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20"><path d="M3.5 6h13M3.5 10h13M3.5 14h13"/></svg><i id="menuDot" hidden></i></button><div class="lvl"><b id="lvl">1</b><small id="tier">Beginner</small></div></div>
     <div class="mid"><div class="lives" id="lives" role="img" aria-label="3 lives left"><i></i><i></i><i></i></div><div class="timer" aria-live="off"><b id="timer">0:00</b><small id="pen"></small></div></div>
     <div class="icons">
       <button class="ic" id="hint" aria-label="Show a hint"><svg viewBox="0 0 20 20"><path d="M10 2.5a5 5 0 0 0-2.8 9.1V14h5.6v-2.4A5 5 0 0 0 10 2.5zM8 17h4"/></svg><em id="hintN"></em></button>
       <button class="ic" id="restart" aria-label="Restart level"><svg viewBox="0 0 20 20"><path d="M3.5 10a6.5 6.5 0 1 0 2-4.7M3.5 2.5v3.5H7"/></svg></button>
       <button class="ic" id="lbBtn" aria-label="Daily leaderboard"><svg viewBox="0 0 20 20"><path d="M6.5 3h7v4.5a3.5 3.5 0 0 1-7 0zM6.5 4.5H3.8a2.6 2.6 0 0 0 3 3.2M13.5 4.5h2.7a2.6 2.6 0 0 1-3 3.2M10 11v3.2M7 17h6M8.2 14.2h3.6V17H8.2z"/></svg></button>
-      <button class="ic" id="dailyBtn" aria-label="Daily puzzle"><svg viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="12.5" rx="2.5"/><path d="M3 8.5h14M7 2.5v4M13 2.5v4"/></svg><i id="dailyDot" hidden></i></button>
       <button class="ic" id="gear" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7"/></svg></button>
     </div>
   </header>
@@ -138,6 +160,34 @@ body:not(.daily) #lbBtn{display:none}
     <svg id="board" role="group" aria-label="Puzzle board"></svg>
   </div>
   <div class="tip off" id="tip">Tap a line to slide it out the way it points</div>
+</div>
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="ArrowFlow menu" hidden>
+  <div class="mwrap">
+    <div class="brand">
+      <svg viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="230" fill="#15161A"/><g fill="#3A3D46"><circle cx="192" cy="192" r="16"/><circle cx="320" cy="192" r="16"/><circle cx="448" cy="192" r="16"/><circle cx="832" cy="192" r="16"/><circle cx="192" cy="320" r="16"/><circle cx="832" cy="448" r="16"/><circle cx="832" cy="576" r="16"/><circle cx="448" cy="832" r="16"/><circle cx="832" cy="832" r="16"/></g><g fill="none" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"><path d="M192 576V720" stroke="#ECECEF"/><path d="M448 704H704V500" stroke="#ECECEF"/><path d="M320 832V448H576V320H700" stroke="#21C49A"/></g><g stroke-linejoin="round" stroke-width="16"><path d="M192 790L150 716H234Z" fill="#ECECEF" stroke="#ECECEF"/><path d="M704 430L662 504H746Z" fill="#ECECEF" stroke="#ECECEF"/><path d="M772 320L698 278V362Z" fill="#21C49A" stroke="#21C49A"/></g></svg>
+      <h1>ArrowFlow</h1>
+      <p>Tap a line to slide it out the way it points, if nothing's in its path. Clear the board.</p>
+    </div>
+    <section class="mode">
+      <div class="mh"><h2>Classic</h2><span class="tag" id="mcTier">Beginner</span></div>
+      <p>250 levels from Beginner to Grandmaster. Three lives and a few hints a level. Progress saves as you play.</p>
+      <div class="mstat" id="mcStat"></div>
+      <button class="go" id="mcGo">Play</button>
+      <button class="lnk" id="mcNew" hidden>Start again</button>
+    </section>
+    <section class="mode">
+      <div class="mh"><h2>Daily puzzle</h2><span class="tag" id="mdNum">#1</span></div>
+      <p>A new puzzle every day, the same for everyone and separate from the classic levels, at level 70–120 difficulty. No lives: each blocked tap adds 10 seconds. Fastest times top the global leaderboard.</p>
+      <div class="mstat" id="mdStat"></div>
+      <button class="go" id="mdGo">Play today's puzzle</button>
+      <button class="lnk" id="mdLb">Leaderboard</button>
+    </section>
+    <div class="mrow">
+      <button id="mSet"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7"/></svg>Settings</button>
+      <button id="mStats"><svg viewBox="0 0 20 20"><path d="M4 16V10M8.7 16V5M13.3 16v-8M18 16H2"/></svg>Stats</button>
+    </div>
+    <p class="ver" id="mver"></p>
+  </div>
 </div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
@@ -430,10 +480,10 @@ body:not(.daily) #lbBtn{display:none}
     const lv = cands[Math.round(P.pick * (cands.length - 1))];
     return { cols: lv.cols, rows: lv.rows, arrows: lv.arrows, score: lv.score };
   };
-  // Daily puzzle: one board a day for everyone (by UTC date), always at least level-150 difficulty,
+  // Daily puzzle: one board a day for everyone (by UTC date), at a random level-70 to level-120 difficulty,
   // from its own seeds and shapes, so it never repeats a classic level.
   const DAILY_START = 20807; // UTC day of Daily #1 (20 Dec 2026)
-  const dailyLevel = (day) => 150 + Math.floor(rng(day * 7349 + 31)() * 101);
+  const dailyLevel = (day) => 70 + Math.floor(rng(day * 7349 + 31)() * 51);
   const buildDaily = (day) => {
     const P = Object.assign({}, params(dailyLevel(day))), r = rng(day * 15485863 + 7);
     P.rows = Math.round(P.cols * (1.45 + r() * 0.3));
@@ -442,7 +492,7 @@ body:not(.daily) #lbBtn{display:none}
   };
   /* GEN:END */
 
-  const VERSION = 'v1.16';
+  const VERSION = 'v1.17';
   // Try any level with ?level=N (a test run: clearing it doesn't change your saved progress).
   let TRIAL = Math.min(MAX_LEVEL, Math.max(0, +new URLSearchParams(location.search).get('level') | 0));
   $('ver').textContent = 'ArrowFlow ' + VERSION;
@@ -570,9 +620,7 @@ body:not(.daily) #lbBtn{display:none}
     persist();
     const total = L.arrows.length, daily = MODE === 'daily';
     document.body.classList.toggle('daily', daily);
-    $('dailyBtn').classList.toggle('on', daily);
-    $('dailyBtn').setAttribute('aria-label', daily ? 'Back to levels' : 'Daily puzzle');
-    $('dailyDot').hidden = daily || !!dhist()[utcDay()];
+    $('menuDot').hidden = daily || !!dhist()[utcDay()];
     $('bar').style.width = (100 * S.gone.length / total) + '%';
     if (daily) {
       $('skip').disabled = false; $('skip').textContent = `Back to level ${classicLevel()}`;
@@ -867,7 +915,7 @@ body:not(.daily) #lbBtn{display:none}
   let lastT = performance.now();
   setInterval(() => {
     const now = performance.now(), dt = Math.min(2, (now - lastT) / 1000); lastT = now;
-    if (document.hidden || !L || !S || S.done || S.lives <= 0 || S.gone.length === L.arrows.length) return;
+    if (document.hidden || menuOpen || !L || !S || S.done || S.lives <= 0 || S.gone.length === L.arrows.length) return;
     ST.secs = (ST.secs || 0) + dt; if (++stDirty > 40) saveSt();
     if (MODE === 'daily') {
       S.secs += dt; $('timer').textContent = fmtT(dailyTotal());
@@ -930,12 +978,46 @@ body:not(.daily) #lbBtn{display:none}
   $('lbDay').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) openBoard(utcDay() + +b.dataset.o); });
   $('lbDone').addEventListener('click', closeSheet);
   $('lbBtn').addEventListener('click', () => openBoard(MODE === 'daily' ? S.daily : utcDay()));
-  $('dailyBtn').addEventListener('click', () => {
-    if (MODE === 'daily') { backToLevels(); return; }
-    const d = utcDay(); loadDaily(d, savedDaily(d));
+  const playDaily = () => {
+    const d = utcDay();
+    if (!(MODE === 'daily' && S.daily === d)) loadDaily(d, savedDaily(d));
+    closeMenu();
     if (S.done) openBoard(d);
     else if (!store.get('af-dtip')) { toast('Daily puzzle: clear it as fast as you can. Each blocked tap adds 10 seconds.'); store.set('af-dtip', '1'); }
+  };
+
+  // ---- Menu: opens on launch and from the header. Classic (with your save), Daily, Settings and Stats.
+  let menuOpen = false;
+  const openMenu = () => {
+    closeSheet();
+    const lv = classicLevel(), here = MODE === 'classic' && !TRIAL && S && S.level === lv, sv = here ? S : savedGame(lv);
+    const started = sv && sv.gone.length > 0 && sv.lives > 0;
+    $('mcTier').textContent = tierOf(lv);
+    $('mcStat').textContent = started ? `Level ${lv} saved: ${sv.gone.length} of ${here ? L.arrows.length : build(lv).arrows.length} lines cleared, ${sv.lives} ${sv.lives === 1 ? 'life' : 'lives'} left` : lv > 1 ? `Level ${lv} of ${MAX_LEVEL} · ${lv - 1} cleared` : `Start at level 1 of ${MAX_LEVEL}`;
+    $('mcGo').textContent = started ? `Continue level ${lv}` : `Play level ${lv}`;
+    $('mcNew').hidden = !started; $('mcNew').textContent = `Start level ${lv} again`;
+    const d = utcDay(), h = dhist()[d], here2 = MODE === 'daily' && S && S.daily === d, sd = here2 ? S : savedDaily(d);
+    let run = 0; for (let k = h ? d : d - 1; dhist()[k]; k--) run++;
+    $('mdNum').textContent = '#' + (d - DAILY_START + 1);
+    $('mdStat').textContent = (h ? `Done in ${fmtT(h.t)}` + (h.rank ? ` · #${h.rank} today` : '') : sd && sd.seq.length ? `In progress · ${fmtT(sd.secs + 10 * sd.wrong)} · ${sd.gone.length} lines cleared` : 'Not played yet today') + (run > 1 ? ` · ${run}-day streak` : '');
+    $('mdGo').textContent = h ? 'See today\'s results' : sd && sd.seq.length ? 'Continue today\'s puzzle' : 'Play today\'s puzzle';
+    $('mdGo').classList.toggle('done', !!h);
+    $('mver').textContent = 'ArrowFlow ' + VERSION;
+    $('menu').hidden = false; menuOpen = true; document.body.classList.add('menu-on');
+  };
+  const closeMenu = () => { $('menu').hidden = true; menuOpen = false; document.body.classList.remove('menu-on'); lastT = performance.now(); };
+  $('menuBtn').addEventListener('click', openMenu);
+  $('mcGo').addEventListener('click', () => {
+    const lv = classicLevel();
+    if (!(MODE === 'classic' && !TRIAL && S.level === lv)) load(lv, savedGame(lv));
+    closeMenu();
   });
+  $('mcNew').addEventListener('click', () => { store.set('af-save', ''); load(classicLevel()); closeMenu(); });
+  $('mdGo').addEventListener('click', playDaily);
+  $('mdLb').addEventListener('click', () => openBoard(utcDay()));
+  $('mSet').addEventListener('click', () => openSet());
+  $('mStats').addEventListener('click', () => openStats());
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && menuOpen && !document.querySelector('.sheet.on')) closeMenu(); });
 
   // ---- Stats sheet
   const fmtDur = (sec) => { sec = Math.round(sec || 0); const h = (sec / 3600) | 0, m = ((sec % 3600) / 60) | 0; return h ? `${h}h ${m}m` : m ? `${m}m` : `${sec}s`; };
@@ -975,10 +1057,9 @@ body:not(.daily) #lbBtn{display:none}
     else if (d && d.level) load(d.level, { level: d.level, gone: d.gone || [], lives: d.lives ?? 3, moves: d.moves || 0, hints: d.hints || 0 });
     else if (store.get('af-mode') === 'daily' && savedDaily(utcDay())) loadDaily(utcDay(), savedDaily(utcDay()));
     else {
-      const sv = savedGame(lv);
-      load(lv, sv);
-      if (sv) toast(`Welcome back: level ${lv}, ${sv.gone.length} of ${L.arrows.length} lines cleared`);
+      load(lv, savedGame(lv));
     }
+    if (!TRIAL) openMenu();
   };
   window.claude?.hot?.snapshot(() => S);
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
@@ -988,7 +1069,7 @@ body:not(.daily) #lbBtn{display:none}
     offUI('Getting ready to play offline…');
     navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => offUI('Ready to play offline')).catch(() => offUI(''));
   } else offUI('');
-  window.__arrowflow = { get L() { return L; }, get S() { return S; }, get cell() { return cellPx; }, blocker, build, load, unlocked, setCell };
+  window.__arrowflow = { get L() { return L; }, get S() { return S; }, get cell() { return cellPx; }, blocker, build, buildDaily, dailyLevel, load, unlocked, setCell };
 }
 </script>
 </body>

@@ -2,6 +2,17 @@
 
 Every change gets a version number. The game shows the current one in Settings, and each version has a git tag.
 
+## v1.17 (2026-12-21): main menu, daily at level 70–120
+- **Main menu**, shown when the game opens and from the new menu button (top left; a red dot means today's daily is waiting):
+  - **Classic:** a short description, your tier and your save ("Level 40 saved: 5 of 81 lines cleared, 3 lives left"), with Continue or Play and "Start level N again".
+  - **Daily puzzle:** a short description, today's number and status (not played, in progress with your time, or done with your time and rank), Play/Continue/See results, the leaderboard and your streak.
+  - **Settings** and **Stats**.
+  - The daily timer pauses while the menu is open (it hides the board).
+- **Daily difficulty:** now a random level-70 to level-120 difficulty each day (was 150–250). Boards are about 24×35 to 26×45 with 85–125 lines. Still generated from its own seeds and board shapes, never a classic level.
+  - Today's puzzle (#1) changed with this; a daily in progress on the old board starts fresh.
+  - The leaderboard Worker was redeployed with the same generator.
+- The calendar icon in the header is replaced by the menu.
+
 ## v1.16 (2026-12-21): daily puzzle, global leaderboard, stats, calmer clears, five music tracks
 - **Daily puzzle** (calendar icon in the header; a red dot means today's is waiting):
   - one new board a day for everyone, by UTC date (midnight UK time in winter);

@@ -21,7 +21,8 @@ See [CHANGELOG.md](CHANGELOG.md). The current version shows in Settings.
 ## Features
 
 - 250 levels in six tiers (Beginner, Challenging, Hard, Expert, Master, Grandmaster): 5 beginner levels, then dense boards of long winding lines from 14×22 (about 56 lines) up to 36×58 (about 207 lines), with only a few lines free at the start
-- Daily puzzle (level 150+ difficulty, new every day) with a global fastest-time leaderboard (`worker/`)
+- Main menu with Classic (and your save), Daily puzzle, Settings and Stats
+- Daily puzzle (level 70–120 difficulty, new every day, separate from the classic levels) with a global fastest-time leaderboard (`worker/`)
 - Your stats: progress, stars, accuracy, time played, daily streaks and best rank
 - Decoy corridors: from level 20 many lines look free but are blocked further down their way out
 - Dot grid on every board showing empty squares

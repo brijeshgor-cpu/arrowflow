@@ -21,6 +21,8 @@ See [CHANGELOG.md](CHANGELOG.md). The current version shows in Settings.
 ## Features
 
 - 250 levels in six tiers (Beginner, Challenging, Hard, Expert, Master, Grandmaster): 5 beginner levels, then dense boards of long winding lines from 14×22 (about 56 lines) up to 36×58 (about 207 lines), with only a few lines free at the start
+- Daily puzzle (level 150+ difficulty, new every day) with a global fastest-time leaderboard (`worker/`)
+- Your stats: progress, stars, accuracy, time played, daily streaks and best rank
 - Decoy corridors: from level 20 many lines look free but are blocked further down their way out
 - Dot grid on every board showing empty squares
 - Full-screen board: squares stay at least 26 px and big boards scroll; pinch (or ctrl/⌘ + wheel) to resize
@@ -30,7 +32,7 @@ See [CHANGELOG.md](CHANGELOG.md). The current version shows in Settings.
 - Level-cleared and out-of-lives sheets with a 3-star rating (one per life left), moves and best level
 - One-time tip on the first level; light vibration on Android for moves and mistakes
 - Lines slide out along their own path when cleared
-- Relaxing ambient music generated live in the browser (no audio files), soft sound effects, Music on/off in Settings
+- Five relaxing ambient tracks generated live in the browser (Drift, Rain, Tide, Glow, Night; no audio files), soft sound effects
 - Auto, Light or Dark theme in Settings, keyboard play (Tab to a line, Enter to move it), reduced-motion support
 - Plays offline after the first visit (service worker in `sw.js`)
 - Saves automatically: the level you reached and the level in progress (lines cleared, lives, hints), so you can close it and continue later on that device

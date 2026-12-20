@@ -28,8 +28,8 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10
 .lives{display:flex;gap:4px}
 .lives i{width:14px;height:5px;border-radius:9px;background:var(--bad);transition:background .3s,transform .3s}
 .lives i.gone{background:var(--soft);transform:scaleX(.6)}
-.icons{justify-self:end;display:flex;gap:4px}
-.ic{position:relative;width:36px;height:36px;border:0;border-radius:11px;background:transparent;color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer;transition:background .15s,transform .12s}
+.icons{justify-self:end;display:flex;gap:2px}
+.ic{position:relative;width:34px;height:34px;border:0;border-radius:11px;background:transparent;color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer;transition:background .15s,transform .12s}
 .ic:active{transform:scale(.9);background:var(--soft)}
 @media (hover:hover){.ic:hover{background:var(--soft)}}
 .ic:disabled{opacity:.3;cursor:default}
@@ -44,7 +44,9 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10
 svg#board{flex:none;margin:auto;display:block;touch-action:pan-x pan-y}
 g.go{will-change:opacity}
 svg#board.in{animation:in .45s cubic-bezier(.2,.8,.2,1)}
-.dot{fill:light-dark(#D3D0C6,#33363E);transition:opacity .35s}.dot.hid{opacity:0}
+.dot{fill:light-dark(#D3D0C6,#33363E);transition:opacity .7s ease;transform-box:fill-box;transform-origin:center}.dot.hid{opacity:0}
+.dot.wave{animation:dwave 1.6s ease-in-out both}
+@keyframes dwave{0%,100%{fill:light-dark(#D3D0C6,#33363E)}45%{fill:var(--acc);transform:scale(1.7)}}
 .ar,.hd{stroke:var(--ink);stroke-width:calc(var(--sw,2.2) * 1px);stroke-linecap:round;stroke-linejoin:round;transition:stroke .15s,fill .15s}
 .ar{fill:none}.hd{fill:var(--ink)}
 svg#board{cursor:pointer}
@@ -63,7 +65,32 @@ g.bad{animation:shake .32s}
 .scrim.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:50%;bottom:0;width:min(640px,100%);transform:translate(-50%,105%);background:var(--raise);border-radius:28px 28px 0 0;padding:14px 24px calc(env(safe-area-inset-bottom) + 24px);box-shadow:0 -20px 50px -20px rgba(0,0,0,.3);transition:transform .45s cubic-bezier(.2,.9,.2,1);text-align:center;visibility:hidden}
 .sheet.on{transform:translate(-50%,0);visibility:visible}
-.set{text-align:left}
+.set,.info{text-align:left}
+.sheet{max-height:90dvh;overflow:auto;overscroll-behavior:contain}
+.info h3{margin:0;font:700 22px 'Space Grotesk',sans-serif;letter-spacing:-.02em}
+.info h4{margin:18px 0 8px;font:600 13px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.info .sub{margin:4px 0 10px;font-size:13px;color:var(--mute)}
+.info .stats{margin-bottom:4px}
+.tierbar{height:6px;border-radius:9px;background:var(--soft);overflow:hidden}.tierbar div{height:100%;background:var(--acc);border-radius:9px}
+.mid{display:flex;justify-content:center}
+.timer{display:none;align-items:baseline;gap:5px;font:700 18px 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.timer small{font:600 11px Inter,sans-serif;color:var(--bad)}
+body.daily .timer{display:flex}body.daily .lives,body.daily #hint,body.daily #restart{display:none}
+body:not(.daily) #lbBtn{display:none}
+.ic.on{background:var(--acc);color:#fff}
+.ic i{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--bad)}.ic i[hidden]{display:none}
+.tracks{flex-wrap:wrap;justify-content:flex-end}.tracks button{min-width:0;padding:0 9px}
+.lbday{width:max-content;margin-bottom:10px}
+#lbForm{display:flex;gap:8px;margin:4px 0}#lbForm[hidden]{display:none}
+#lbForm input{flex:1;height:44px;border-radius:12px;border:1px solid var(--soft);background:var(--bg);color:var(--ink);font:500 16px Inter,sans-serif;padding:0 12px;-webkit-user-select:text;user-select:text}
+#lbForm .post{height:44px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:600 14px Inter,sans-serif;padding:0 14px;cursor:pointer}
+.lbl{list-style:none;margin:4px 0 8px;padding:0}
+.lbl li{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--soft);font-size:15px}
+.lbl li.me{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:10px;font-weight:600}
+.lbl .rk{width:26px;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.lbl .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbl .tm{font:600 15px 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;text-align:right}.lbl .tm small{display:block;font:500 11px Inter,sans-serif;color:var(--mute)}
+.lb-note{justify-content:center;color:var(--mute);font-size:13px;border:0!important}
 .set h3{margin:0 0 10px;font:700 22px 'Space Grotesk',sans-serif;letter-spacing:-.02em}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--soft);font-size:15px;font-weight:500}
 .row:last-of-type{border-bottom:0;margin-bottom:12px}
@@ -90,17 +117,19 @@ g.bad{animation:shake .32s}
 @keyframes shake{25%{transform:translate(var(--sx),var(--sy))}75%{transform:translate(calc(var(--sx)*-.5),calc(var(--sy)*-.5))}}
 @keyframes glow{50%{opacity:.35}}
 @keyframes in{from{opacity:0;transform:scale(.97)}}
-@media (prefers-reduced-motion:reduce){g.bad,g.hint .ar,g.hint .hd,svg#board.in{animation:none}.sheet,.bar div,.lives i{transition:none}}
+@media (prefers-reduced-motion:reduce){.dot.wave,g.bad,g.hint .ar,g.hint .hd,svg#board.in{animation:none}.sheet,.bar div,.lives i{transition:none}}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
     <div class="lvl"><b id="lvl">1</b><small id="tier">Beginner</small></div>
-    <div class="lives" id="lives" role="img" aria-label="3 lives left"><i></i><i></i><i></i></div>
+    <div class="mid"><div class="lives" id="lives" role="img" aria-label="3 lives left"><i></i><i></i><i></i></div><div class="timer" aria-live="off"><b id="timer">0:00</b><small id="pen"></small></div></div>
     <div class="icons">
       <button class="ic" id="hint" aria-label="Show a hint"><svg viewBox="0 0 20 20"><path d="M10 2.5a5 5 0 0 0-2.8 9.1V14h5.6v-2.4A5 5 0 0 0 10 2.5zM8 17h4"/></svg><em id="hintN"></em></button>
       <button class="ic" id="restart" aria-label="Restart level"><svg viewBox="0 0 20 20"><path d="M3.5 10a6.5 6.5 0 1 0 2-4.7M3.5 2.5v3.5H7"/></svg></button>
+      <button class="ic" id="lbBtn" aria-label="Daily leaderboard"><svg viewBox="0 0 20 20"><path d="M6.5 3h7v4.5a3.5 3.5 0 0 1-7 0zM6.5 4.5H3.8a2.6 2.6 0 0 0 3 3.2M13.5 4.5h2.7a2.6 2.6 0 0 1-3 3.2M10 11v3.2M7 17h6M8.2 14.2h3.6V17H8.2z"/></svg></button>
+      <button class="ic" id="dailyBtn" aria-label="Daily puzzle"><svg viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="12.5" rx="2.5"/><path d="M3 8.5h14M7 2.5v4M13 2.5v4"/></svg><i id="dailyDot" hidden></i></button>
       <button class="ic" id="gear" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7"/></svg></button>
     </div>
   </header>
@@ -124,12 +153,36 @@ g.bad{animation:shake .32s}
   <div class="grab"></div>
   <h3 id="setT">Settings</h3>
   <div class="row"><span>Music</span><button class="sw" id="music" role="switch" aria-checked="false" aria-label="Music"><i></i></button></div>
+  <div class="row"><span>Track</span><div class="seg tracks" id="tracks" role="radiogroup" aria-label="Music track"></div></div>
   <div class="row"><span>Theme</span><div class="seg" id="theme" role="radiogroup" aria-label="Theme"><button data-t="auto">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div></div>
   <div class="row"><span>Board size</span><div class="seg"><button id="zout" aria-label="Smaller board">&minus;</button><button id="zfit" aria-label="Fit board to screen">Fit</button><button id="zin" aria-label="Bigger board">+</button></div></div>
   <button class="wide" id="skip">Next level</button>
+  <button class="ghost" id="statsBtn" style="color:var(--ink);font-weight:600">Your stats</button>
   <button class="ghost" id="setDone">Done</button>
   <p class="ver" id="ver"></p>
   <p class="ver" id="off" style="margin-top:2px"></p>
+</div>
+<div class="sheet info" id="statsSheet" role="dialog" aria-modal="true" aria-labelledby="stH">
+  <div class="grab"></div>
+  <h3 id="stH">Your stats</h3>
+  <p class="sub" id="stTier"></p>
+  <div class="tierbar"><div id="stProg"></div></div>
+  <h4>Levels</h4>
+  <div class="stats" id="stL"></div>
+  <h4>Daily puzzle</h4>
+  <div class="stats" id="stD"></div>
+  <p class="sub" id="stT"></p>
+  <button class="ghost" id="stDone">Done</button>
+</div>
+<div class="sheet info" id="lb" role="dialog" aria-modal="true" aria-labelledby="lbT">
+  <div class="grab"></div>
+  <h3 id="lbT">Daily</h3>
+  <p class="sub" id="lbSub"></p>
+  <div class="seg lbday" id="lbDay"><button data-o="0">Today</button><button data-o="-1">Yesterday</button></div>
+  <form id="lbForm" hidden><input id="lbName" maxlength="16" autocomplete="nickname" placeholder="Your nickname" aria-label="Nickname"><button class="post" id="lbPost">Post my time</button></form>
+  <p class="sub" id="lbMsg" aria-live="polite"></p>
+  <ol class="lbl" id="lbList"></ol>
+  <button class="ghost" id="lbDone">Close</button>
 </div>
 <script>
 {
@@ -139,16 +192,19 @@ g.bad{animation:shake .32s}
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const buzz = (p) => { try { navigator.vibrate?.(p); } catch (e) {} };
-  // ---- Sound: an original ambient score generated live with Web Audio (no audio files).
-  // Slow chords (I maj7, vi7, IV maj7, V sus) on soft pads, a quiet bass and wandering bell notes
-  // from a pentatonic scale, through a gentle echo and a generated reverb.
+  // ---- Sound: original ambient music generated live with Web Audio (no audio files). Five tracks,
+  // each a slow chord loop on soft pads with a quiet bass and wandering bell notes, some with a bed of
+  // rain or sea made from filtered noise. Everything runs through a gentle echo and a generated reverb.
+  const TRACKS = {
+    drift: { name: 'Drift', key: 62, bar: 8, chords: [[0, 4, 7, 11], [-3, 0, 4, 7], [-7, -3, 0, 4], [-5, 0, 2, 7]], scale: [0, 2, 4, 7, 9], pad: 'triangle', padVol: 0.035, padCut: 900, bass: 0.09, gap: [1.1, 2.4], bellVol: 0.05, high: 0.3 },
+    rain: { name: 'Rain', key: 57, bar: 9, chords: [[0, 3, 7, 10], [-4, 0, 3, 7], [3, 7, 10, 14], [-2, 2, 5, 7]], scale: [0, 3, 5, 7, 10], pad: 'sine', padVol: 0.05, padCut: 700, bass: 0.07, gap: [2, 4.5], bellVol: 0.035, high: 0.15, noise: 'rain' },
+    tide: { name: 'Tide', key: 63, bar: 12, chords: [[0, 7, 14, 16], [-5, 2, 7, 11], [-3, 4, 7, 12], [-7, 0, 4, 9]], scale: [0, 2, 4, 7, 9], pad: 'triangle', padVol: 0.03, padCut: 650, bass: 0.08, gap: [3, 6], bellVol: 0.04, high: 0.2, noise: 'sea' },
+    glow: { name: 'Glow', key: 60, bar: 6, chords: [[4, 7, 11, 14], [-3, 0, 4, 7], [-7, -3, 0, 4], [-5, -1, 2, 5]], scale: [0, 2, 4, 7, 9], pad: 'keys', padVol: 0.05, padCut: 1800, bass: 0.08, gap: [0.9, 1.9], bellVol: 0.035, high: 0.1 },
+    night: { name: 'Night', key: 64, bar: 10, chords: [[0, 3, 7, 10], [-4, 0, 3, 7], [-7, -4, 0, 3], [-2, 2, 5, 9]], scale: [0, 3, 5, 7, 10], pad: 'sine', padVol: 0.04, padCut: 500, bass: 0.06, gap: [0.7, 1.7], bellVol: 0.028, high: 0.6, box: true },
+  };
   const Sound = (() => {
-    let ctx = null, master, musicBus, fxBus, timer = null, next = 0, bar = 0, on = false;
+    let ctx = null, master, musicBus, fxBus, tBus = null, bed = null, timer = null, next = 0, bar = 0, on = false, T = TRACKS.drift, tid = 'drift';
     const hz = (m) => 440 * 2 ** ((m - 69) / 12);
-    const KEY = 62; // D
-    const CHORDS = [[0, 4, 7, 11], [-3, 0, 4, 7], [-7, -3, 0, 4], [-5, 0, 2, 7]];
-    const PENTA = [0, 2, 4, 7, 9];
-    const BAR = 8; // seconds per chord
     const init = () => {
       if (ctx) return;
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -165,7 +221,7 @@ g.bad{animation:shake .32s}
       echo.connect(echoF).connect(fb).connect(echo); echoF.connect(rev);
       musicBus = ctx.createGain(); musicBus.gain.value = 0; musicBus.connect(master); musicBus.connect(rev);
       fxBus = ctx.createGain(); fxBus.gain.value = 0.5; fxBus.connect(master); fxBus.connect(rev);
-      Sound.echo = echo;
+      Sound.echo = echo; Sound.rev = rev;
     };
     const voice = (bus, type, f, t, att, hold, rel, vol, cutoff, toEcho) => {
       const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
@@ -175,25 +231,50 @@ g.bad{animation:shake .32s}
       o.connect(lp).connect(g).connect(bus); if (toEcho) g.connect(Sound.echo);
       o.start(t); o.stop(t + att + hold + rel + 0.1);
     };
+    // Rain or sea: looping filtered noise under the music.
+    const makeBed = (kind, bus) => {
+      const len = ctx.sampleRate * 4, buf = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); let b = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; b = kind === 'sea' ? (b + 0.02 * w) / 1.02 : w; d[i] = kind === 'sea' ? b * 3.5 : w; } }
+      const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      src.buffer = buf; src.loop = true;
+      if (kind === 'rain') { f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 0.5; g.gain.value = 0.045; }
+      else { f.type = 'lowpass'; f.frequency.value = 520; g.gain.value = 0.02; }
+      src.connect(f).connect(g).connect(bus); src.start();
+      return { src, g, kind };
+    };
     const schedule = () => {
       while (next < ctx.currentTime + 1.5) {
-        const ch = CHORDS[bar % 4], t = next;
-        for (const iv of ch) for (const det of [-6, 6]) { voice(musicBus, 'triangle', hz(KEY + iv - 12) * 2 ** (det / 1200), t, 2.5, BAR - 2.5, 3.5, 0.035, 900, false); }
-        voice(musicBus, 'sine', hz(KEY + ch[0] - 24), t, 1.5, BAR - 2, 3, 0.09, 400, false);
+        const ch = T.chords[bar % T.chords.length], t = next, B = T.bar;
+        if (T.pad === 'keys') {
+          // soft electric-piano chords struck twice a bar
+          for (const st of [0, B / 2]) for (const iv of ch) { const tt = t + st + Math.random() * 0.03; voice(tBus, 'sine', hz(T.key + iv - 12), tt, 0.012, 0.05, 2.6, T.padVol, T.padCut, false); voice(tBus, 'triangle', hz(T.key + iv), tt, 0.01, 0.02, 1.2, T.padVol * 0.25, T.padCut, false); }
+        } else for (const iv of ch) for (const det of [-6, 6]) voice(tBus, T.pad, hz(T.key + iv - 12) * 2 ** (det / 1200), t, 2.5, B - 2.5, 3.5, T.padVol, T.padCut, false);
+        voice(tBus, 'sine', hz(T.key + ch[0] - 24), t, 1.5, B - 2, 3, T.bass, 400, false);
+        if (bed && bed.kind === 'sea') { const g = bed.g.gain; g.setTargetAtTime(0.05 + Math.random() * 0.03, t, B * 0.18); g.setTargetAtTime(0.012, t + B * 0.55, B * 0.2); }
         let bt = t + 0.6 + Math.random() * 1.2;
-        while (bt < t + BAR - 0.5) {
-          const deg = PENTA[Math.floor(Math.random() * PENTA.length)], oct = Math.random() < 0.3 ? 24 : 12;
-          voice(musicBus, 'sine', hz(KEY + deg + oct), bt, 0.01, 0.05, 2.2, 0.05, 3000, true);
-          bt += 1.1 + Math.random() * 2.4;
+        while (bt < t + B - 0.5) {
+          const deg = T.scale[Math.floor(Math.random() * T.scale.length)], oct = Math.random() < T.high ? 24 : 12;
+          if (T.box) voice(tBus, 'triangle', hz(T.key + deg + oct + 12), bt, 0.004, 0.02, 1.4, T.bellVol, 5200, true);
+          else voice(tBus, 'sine', hz(T.key + deg + oct), bt, 0.01, 0.05, 2.2, T.bellVol, 3000, true);
+          bt += T.gap[0] + Math.random() * (T.gap[1] - T.gap[0]);
         }
-        next += BAR; bar++;
+        next += B; bar++;
       }
+    };
+    // Each track plays into its own gain, so switching crossfades over two seconds.
+    const newTrackBus = () => {
+      const now = ctx.currentTime;
+      if (tBus) { const old = tBus, ob = bed; old.gain.cancelScheduledValues(now); old.gain.setValueAtTime(old.gain.value, now); old.gain.linearRampToValueAtTime(0, now + 2); setTimeout(() => { try { ob?.src.stop(); old.disconnect(); } catch (e) {} }, 6000); }
+      tBus = ctx.createGain(); tBus.gain.setValueAtTime(0, now); tBus.gain.linearRampToValueAtTime(1, now + 2.5); tBus.connect(musicBus);
+      bed = T.noise ? makeBed(T.noise, tBus) : null;
+      next = now + 0.1; bar = 0;
     };
     const start = () => {
       init(); if (!ctx) return;
       ctx.resume?.();
       if (timer) return;
-      next = ctx.currentTime + 0.1;
+      if (!tBus) newTrackBus();
+      next = Math.max(next, ctx.currentTime + 0.1);
       musicBus.gain.cancelScheduledValues(ctx.currentTime);
       musicBus.gain.setValueAtTime(musicBus.gain.value, ctx.currentTime);
       musicBus.gain.linearRampToValueAtTime(1, ctx.currentTime + 3);
@@ -208,22 +289,26 @@ g.bad{animation:shake .32s}
     };
     const fx = (kind, i = 0) => {
       if (!on || !ctx) return;
-      const t = ctx.currentTime + 0.01;
-      if (kind === 'move') voice(fxBus, 'sine', hz(KEY + 12 + PENTA[i % 5]), t, 0.025, 0.02, 0.7, 0.05, 1500, true); // soft: about as loud as the music's bell notes, rounder start, no high octave
-      if (kind === 'block') { voice(fxBus, 'sine', hz(KEY - 17), t, 0.005, 0.03, 0.35, 0.22, 500, false); voice(fxBus, 'triangle', hz(KEY - 11), t, 0.005, 0.02, 0.25, 0.06, 600, false); }
-      if (kind === 'clear') [0, 4, 7, 11, 14].forEach((iv, k) => voice(fxBus, 'sine', hz(KEY + 12 + iv), t + k * 0.11, 0.005, 0.05, 1.8, 0.09, 3000, true));
+      const t = ctx.currentTime + 0.01, K = T.key, sc = T.scale;
+      if (kind === 'move') voice(fxBus, 'sine', hz(K + 12 + sc[i % sc.length]), t, 0.025, 0.02, 0.7, 0.05, 1500, true); // soft, in the current track's key and scale
+      if (kind === 'block') { voice(fxBus, 'sine', hz(K - 17), t, 0.005, 0.03, 0.35, 0.22, 500, false); voice(fxBus, 'triangle', hz(K - 11), t, 0.005, 0.02, 0.25, 0.06, 600, false); }
+      if (kind === 'clear') [0, 4, 7, 11, 14].forEach((iv, k) => voice(fxBus, 'sine', hz(K + 12 + iv), t + k * 0.16, 0.02, 0.05, 2.4, 0.07, 2600, true));
     };
     return {
       get on() { return on; },
+      get track() { return tid; },
       set(v) { on = v; v ? start() : stop(); },
+      setTrack(id) { if (!TRACKS[id] || id === tid) return; tid = id; T = TRACKS[id]; if (ctx && tBus) { newTrackBus(); if (timer) schedule(); } },
       wake() { if (on) start(); },
       sleep() { if (ctx && timer) { clearInterval(timer); timer = null; ctx.suspend?.(); } },
       fx,
+      get ctx() { return ctx; },
     };
   })();
 
   const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 
+  /* GEN:START: the level generator, shared with worker/ (the daily leaderboard checks solves with it). No DOM code in here. */
   const rng = (seed) => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
   // Difficulty curve over 100 levels. 1-5 warm up; from 6 the grid, density, line length and
@@ -345,8 +430,19 @@ g.bad{animation:shake .32s}
     const lv = cands[Math.round(P.pick * (cands.length - 1))];
     return { cols: lv.cols, rows: lv.rows, arrows: lv.arrows, score: lv.score };
   };
+  // Daily puzzle: one board a day for everyone (by UTC date), always at least level-150 difficulty,
+  // from its own seeds and shapes, so it never repeats a classic level.
+  const DAILY_START = 20807; // UTC day of Daily #1 (20 Dec 2026)
+  const dailyLevel = (day) => 150 + Math.floor(rng(day * 7349 + 31)() * 101);
+  const buildDaily = (day) => {
+    const P = Object.assign({}, params(dailyLevel(day))), r = rng(day * 15485863 + 7);
+    P.rows = Math.round(P.cols * (1.45 + r() * 0.3));
+    const cands = [0, 1].map((k) => { const lv = genOne(rng(day * 104723 + 9001 + k * 7919), P); lv.score = rate(lv); return lv; }).sort((a, b) => b.score - a.score);
+    return { cols: cands[0].cols, rows: cands[0].rows, arrows: cands[0].arrows, score: cands[0].score };
+  };
+  /* GEN:END */
 
-  const VERSION = 'v1.15';
+  const VERSION = 'v1.16';
   // Try any level with ?level=N (a test run: clearing it doesn't change your saved progress).
   let TRIAL = Math.min(MAX_LEVEL, Math.max(0, +new URLSearchParams(location.search).get('level') | 0));
   $('ver').textContent = 'ArrowFlow ' + VERSION;
@@ -391,11 +487,26 @@ g.bad{animation:shake .32s}
   new ResizeObserver(sizeStrokes).observe($('board'));
 
   const unlocked = () => Math.min(MAX_LEVEL, Math.max(+(store.get('af-unlocked') || 0), +(store.get('arrowflow-level') || 0), +(store.get('unwind-level') || 0), 1));
+  let MODE = 'classic';
+  const utcDay = () => Math.floor(Date.now() / 86400000);
   const load = (n, keep) => {
     n = Math.max(1, Math.min(MAX_LEVEL, n | 0));
+    MODE = 'classic'; store.set('af-mode', 'classic');
     L = build(n);
     S = keep && keep.level === n ? keep : { level: n, gone: [], lives: 3, moves: 0, hints: 0 };
     S.hints = S.hints || 0;
+    setup();
+    $('tip').classList.toggle('off', !(n === 1 && !S.moves && !store.get('af-tipped')));
+  };
+  const loadDaily = (day, keep) => {
+    MODE = 'daily'; store.set('af-mode', 'daily');
+    L = buildDaily(day);
+    S = keep && keep.daily === day ? keep : { daily: day, level: 0, gone: [], seq: [], wrong: 0, moves: 0, lives: 3, hints: 0, secs: 0, token: null, done: false };
+    setup();
+    $('tip').classList.add('off');
+    if (!S.token && !S.done && !S.gone.length && !S.wrong) getToken(day);
+  };
+  const setup = () => {
     GONE = new Set(S.gone);
     GRID = new Int32Array(L.cols * L.rows).fill(-1);
     L.arrows.forEach((a) => a.cells.forEach(([x, y]) => (GRID[y * L.cols + x] = a.id)));
@@ -403,7 +514,6 @@ g.bad{animation:shake .32s}
     closeSheet();
     draw();
     const svg = $('board'); svg.classList.remove('in'); void svg.getBBox(); svg.classList.add('in');
-    $('tip').classList.toggle('off', !(n === 1 && !S.moves && !store.get('af-tipped')));
   };
 
   const draw = () => {
@@ -433,7 +543,9 @@ g.bad{animation:shake .32s}
   // app and coming back continues where you left off. The board's fingerprint guards against a changed level.
   const sig = (lv) => { let h = lv.arrows.length; for (const a of lv.arrows) for (const [x, y] of a.cells) h = (Math.imul(h, 31) + x * 97 + y + 1) | 0; return h; };
   const persist = () => {
-    if (!L || !S || (TRIAL && S.level === TRIAL)) return;
+    if (!L || !S) return;
+    if (MODE === 'daily') { store.set('af-daily', JSON.stringify({ ...S, sig: sig(L) })); return; }
+    if (TRIAL && S.level === TRIAL) return;
     if (S.lives <= 0 || S.gone.length === L.arrows.length) { store.set('af-save', ''); return; }
     store.set('af-save', JSON.stringify({ level: S.level, gone: S.gone, lives: S.lives, moves: S.moves, hints: S.hints, sig: sig(L) }));
   };
@@ -445,9 +557,31 @@ g.bad{animation:shake .32s}
       return { level: n, gone: d.gone, lives: d.lives, moves: d.moves || 0, hints: d.hints || 0 };
     } catch (e) { return null; }
   };
+  const savedDaily = (day) => {
+    try {
+      const d = JSON.parse(store.get('af-daily') || 'null');
+      if (!d || d.daily !== day || d.sig !== sig(buildDaily(day))) return null;
+      delete d.sig; return d;
+    } catch (e) { return null; }
+  };
+  const fmtT = (sec) => { sec = Math.round(sec); const h = (sec / 3600) | 0, m = ((sec % 3600) / 60) | 0, x = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+  const dailyTotal = () => S.secs + 10 * S.wrong;
   const hud = () => {
     persist();
-    const total = L.arrows.length;
+    const total = L.arrows.length, daily = MODE === 'daily';
+    document.body.classList.toggle('daily', daily);
+    $('dailyBtn').classList.toggle('on', daily);
+    $('dailyBtn').setAttribute('aria-label', daily ? 'Back to levels' : 'Daily puzzle');
+    $('dailyDot').hidden = daily || !!dhist()[utcDay()];
+    $('bar').style.width = (100 * S.gone.length / total) + '%';
+    if (daily) {
+      $('skip').disabled = false; $('skip').textContent = `Back to level ${classicLevel()}`;
+      $('lvl').textContent = 'Daily';
+      $('tier').textContent = '#' + (S.daily - DAILY_START + 1);
+      $('timer').textContent = fmtT(dailyTotal());
+      $('pen').textContent = S.wrong ? `+${S.wrong * 10}s` : '';
+      return;
+    }
     $('lvl').textContent = S.level;
     $('tier').textContent = tierOf(S.level) + (TRIAL && S.level === TRIAL ? ' · test' : '');
     const hl = hintsFor(S.level) - S.hints;
@@ -456,7 +590,6 @@ g.bad{animation:shake .32s}
     $('hint').setAttribute('aria-label', hl === Infinity ? 'Show a hint' : `Show a hint, ${hl} left`);
     $('skip').disabled = S.level >= unlocked() || S.level >= MAX_LEVEL;
     $('skip').textContent = S.level >= MAX_LEVEL ? 'Last level' : $('skip').disabled ? 'Clear this level to unlock the next' : `Go to level ${S.level + 1}`;
-    $('bar').style.width = (100 * S.gone.length / total) + '%';
     [...$('lives').children].forEach((i, k) => i.classList.toggle('gone', k >= S.lives));
     $('lives').setAttribute('aria-label', `${S.lives} ${S.lives === 1 ? 'life' : 'lives'} left`);
   };
@@ -471,8 +604,14 @@ g.bad{animation:shake .32s}
     $('scrim').classList.add('on'); $('sheet').classList.add('on');
     setTimeout(() => $('shB').focus(), 50);
   };
-  const closeSheet = () => { $('scrim').classList.remove('on'); $('sheet').classList.remove('on'); $('set').classList.remove('on'); };
+  const closeSheet = () => { $('scrim').classList.remove('on'); document.querySelectorAll('.sheet.on').forEach((e) => e.classList.remove('on')); };
 
+  // Level cleared: a slow ripple of light across the dot grid from the centre.
+  const dotWave = () => {
+    if (reduce.matches) return;
+    const cx = (L.cols - 1) / 2, cy = (L.rows - 1) / 2, maxd = Math.hypot(cx, cy) || 1;
+    DOTS.forEach((d, i) => { const x = i % L.cols, y = (i / L.cols) | 0; d.style.animationDelay = (Math.hypot(x - cx, y - cy) / maxd * 1.4).toFixed(2) + 's'; d.classList.remove('wave'); void d.getBBox; d.classList.add('wave'); });
+  };
   const slideOut = (a, steps, done) => {
     a.g.classList.add('go');
     if (reduce.matches) return done();
@@ -483,27 +622,31 @@ g.bad{animation:shake .32s}
     const len = (a.cells.length - 1) * CS;
     a.line.setAttribute('d', 'M' + [...pts, far].map((p) => p.join(',')).join('L'));
     a.line.setAttribute('stroke-dasharray', `${len} 99999`);
-    const t0 = performance.now(), dur = Math.min(620, 220 + extra * 0.42);
+    // Calm: a slow ease-in-out glide that fades softly as it goes.
+    const t0 = performance.now(), dur = Math.min(1100, 520 + extra * 0.32);
     const tick = (now) => {
-      const k = Math.min(1, (now - t0) / dur), e = 1 - (1 - k) ** 3, off = e * extra;
+      const k = Math.min(1, (now - t0) / dur), e = 0.5 - Math.cos(Math.PI * k) / 2, off = e * extra;
       a.line.setAttribute('stroke-dashoffset', -off);
       a.head.setAttribute('d', headD(hx + a.dir[0] * off, hy + a.dir[1] * off, a.dir[0], a.dir[1]));
-      a.g.style.opacity = 1 - Math.max(0, (k - 0.45) / 0.55);
+      a.g.style.opacity = (1 - Math.max(0, (k - 0.2) / 0.8)) ** 1.6;
       k < 1 ? requestAnimationFrame(tick) : done();
     };
     requestAnimationFrame(tick);
   };
 
   const tap = (id) => {
-    if (S.lives <= 0 || S.gone.length === L.arrows.length) return;
+    if (S.lives <= 0 || S.gone.length === L.arrows.length || S.done) return;
     const a = L.arrows[id];
     if (!a || GONE.has(id)) return;
     document.querySelectorAll('g.hint').forEach((g) => g.classList.remove('hint'));
     if (!$('tip').classList.contains('off')) { $('tip').classList.add('off'); store.set('af-tipped', '1'); }
-    S.moves++;
+    S.moves++; stat('moves');
     const { hit, steps } = blocker(a);
+    if (MODE === 'daily') S.seq.push(id);
     if (hit) {
-      S.lives--;
+      stat('wrong');
+      if (MODE === 'daily') S.wrong++; else S.lives--;
+      if (MODE === 'daily') toast('Blocked: +10 seconds');
       buzz([30, 40, 30]); Sound.fx('block');
       a.g.style.setProperty('--sx', a.dir[0] * 6 + 'px');
       a.g.style.setProperty('--sy', a.dir[1] * 6 + 'px');
@@ -516,29 +659,34 @@ g.bad{animation:shake .32s}
     }
     anims++;
     buzz(12); Sound.fx('move', S.gone.length);
-    S.gone.push(id); GONE.add(id);
+    S.gone.push(id); GONE.add(id); stat('lines');
     hud();
     const lv = L;
     slideOut(a, steps, () => {
       a.g.remove(); anims--;
-      if (L === lv) a.cells.forEach(([x, y]) => DOTS[y * L.cols + x]?.classList.remove('hid'));
+      if (L === lv) a.cells.forEach(([x, y], i) => { const d = DOTS[y * L.cols + x]; if (d) { d.style.transitionDelay = (i * 35) + 'ms'; d.classList.remove('hid'); } });
       if (L !== lv) return;
       if (S.gone.length === L.arrows.length && anims === 0) {
+        if (MODE === 'daily') { finishDaily(); return; }
         if (TRIAL && S.level === TRIAL) {
           buzz([15, 60, 15]); Sound.fx('clear'); hud();
           const own = Math.min(MAX_LEVEL, +(store.get('arrowflow-level') || store.get('unwind-level')) || 1);
           sheet({ title: `Level ${S.level} cleared`, text: 'This was a test run, so your saved progress hasn\'t changed.', stars: S.lives, stats: [[L.arrows.length, 'lines'], [S.moves, 'moves'], [S.lives, S.lives === 1 ? 'life left' : 'lives left']], btn: `Back to your level ${own}`, fn: () => { TRIAL = 0; history.replaceState(null, '', location.pathname); load(own); }, ghost: true });
           return;
         }
+        stat('levels'); if (S.lives === 3) stat('flawless');
+        STARS[S.level] = Math.max(STARS[S.level] || 0, S.lives); store.set('af-stars', JSON.stringify(STARS));
+        dotWave();
         const nxt = Math.min(MAX_LEVEL, S.level + 1);
         store.set('arrowflow-level', String(nxt));
         store.set('af-unlocked', String(Math.max(unlocked(), nxt)));
         buzz([15, 60, 15]); Sound.fx('clear');
         const best = Math.max(+(store.get('af-best') || 0), S.level);
         store.set('af-best', String(best));
-        if (S.level >= MAX_LEVEL) { sheet({ title: `All ${MAX_LEVEL} levels cleared`, text: 'You finished ArrowFlow. Replay any level to chase three stars.', stars: S.lives, stats: [[L.arrows.length, 'lines'], [S.moves, 'moves'], [MAX_LEVEL, 'best level']], btn: `Play level ${MAX_LEVEL} again`, fn: () => load(MAX_LEVEL) }); hud(); return; }
+        const later = (o) => setTimeout(() => sheet(o), reduce.matches ? 0 : 1500); // let the ripple play first
+        if (S.level >= MAX_LEVEL) { later({ title: `All ${MAX_LEVEL} levels cleared`, text: 'You finished ArrowFlow. Replay any level to chase three stars.', stars: S.lives, stats: [[L.arrows.length, 'lines'], [S.moves, 'moves'], [MAX_LEVEL, 'best level']], btn: `Play level ${MAX_LEVEL} again`, fn: () => load(MAX_LEVEL) }); hud(); return; }
         hud();
-        sheet({ title: `Level ${S.level} cleared`, text: S.lives === 3 ? 'Flawless. Not a single wrong tap.' : `Cleared with ${S.lives} ${S.lives === 1 ? 'life' : 'lives'} to spare.`, stars: S.lives, stats: [[L.arrows.length, 'lines'], [S.moves, 'moves'], [best, 'best level']], btn: 'Next level', fn: () => load(S.level + 1), ghost: true });
+        later({ title: `Level ${S.level} cleared`, text: S.lives === 3 ? 'Flawless. Not a single wrong tap.' : `Cleared with ${S.lives} ${S.lives === 1 ? 'life' : 'lives'} to spare.`, stars: S.lives, stats: [[L.arrows.length, 'lines'], [S.moves, 'moves'], [best, 'best level']], btn: 'Next level', fn: () => load(S.level + 1), ghost: true });
       }
     });
   };
@@ -673,10 +821,10 @@ g.bad{animation:shake .32s}
   $('hint').addEventListener('click', () => {
     if (S.hints >= hintsFor(S.level)) return;
     const a = L.arrows.find((b) => !GONE.has(b.id) && !blocker(b).hit);
-    if (a) { S.hints++; hud(); centerOn(a); a.g.classList.remove('hint'); void a.g.getBBox(); a.g.classList.add('hint'); setTimeout(() => a.g?.classList.remove('hint'), 2000); }
+    if (a) { S.hints++; stat('hints'); hud(); centerOn(a); a.g.classList.remove('hint'); void a.g.getBBox(); a.g.classList.add('hint'); setTimeout(() => a.g?.classList.remove('hint'), 2000); }
   });
   $('restart').addEventListener('click', () => load(S.level));
-  $('skip').addEventListener('click', () => { if (S.level < unlocked()) load(S.level + 1); });
+  $('skip').addEventListener('click', () => { if (MODE === 'daily') backToLevels(); else if (S.level < unlocked()) load(S.level + 1); });
 
   // Settings sheet: music, theme, board size, next level, version.
   const openSet = () => { hud(); $('scrim').classList.add('on'); $('set').classList.add('on'); setTimeout(() => $('setDone').focus(), 50); };
@@ -706,11 +854,126 @@ g.bad{animation:shake .32s}
   addEventListener('pointerdown', firstTouch, true);
   document.addEventListener('visibilitychange', () => { if (document.hidden) Sound.sleep(); else Sound.wake(); });
 
+  // ---- Stats, kept on this device.
+  const readJ = (k, d) => { try { return JSON.parse(store.get(k) || 'null') || d; } catch (e) { return d; } };
+  const ST = readJ('af-stats', {}), STARS = readJ('af-stars', {});
+  let stDirty = 0, tokTry = 0;
+  const saveSt = () => { store.set('af-stats', JSON.stringify(ST)); stDirty = 0; };
+  const stat = (k, v = 1) => { ST[k] = (ST[k] || 0) + v; saveSt(); };
+  const dhist = () => readJ('af-dhist', {});
+  const classicLevel = () => Math.min(MAX_LEVEL, +(store.get('arrowflow-level') || store.get('unwind-level')) || 1);
+  const backToLevels = () => { const lv = classicLevel(); load(lv, savedGame(lv)); };
+  // Play clock: runs while the page is visible and a board is in play. Feeds "time played" and the daily timer.
+  let lastT = performance.now();
+  setInterval(() => {
+    const now = performance.now(), dt = Math.min(2, (now - lastT) / 1000); lastT = now;
+    if (document.hidden || !L || !S || S.done || S.lives <= 0 || S.gone.length === L.arrows.length) return;
+    ST.secs = (ST.secs || 0) + dt; if (++stDirty > 40) saveSt();
+    if (MODE === 'daily') {
+      S.secs += dt; $('timer').textContent = fmtT(dailyTotal());
+      if (stDirty % 8 === 0) persist();
+      if (!S.token && !S.seq.length && ++tokTry % 40 === 0) getToken(S.daily);
+    }
+  }, 250);
+  document.addEventListener('visibilitychange', () => { lastT = performance.now(); if (document.hidden) { saveSt(); persist(); } });
+
+  // ---- Daily leaderboard: a Cloudflare Worker (like Word Rush). One board per UTC day, fastest first.
+  // The server replays your taps on the same board to check the solve, and times you from a start token.
+  const API = 'https://bg27-arrowflow.fc27-fpl.workers.dev';
+  const api = (path, body) => fetch(API + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {})
+    .then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'Something went wrong. Try again.'), { status: r.status }); return j; });
+  const getToken = (day) => api('/api/start?day=' + day).then((j) => { if (MODE === 'daily' && S.daily === day && !S.token && !S.seq.length) { S.token = j.token; persist(); } }).catch(() => {});
+  const finishDaily = () => {
+    S.done = true;
+    const h = dhist();
+    if (!h[S.daily]) { h[S.daily] = { s: Math.round(S.secs), w: S.wrong, t: Math.round(dailyTotal()) }; store.set('af-dhist', JSON.stringify(h)); }
+    buzz([15, 60, 15]); Sound.fx('clear'); dotWave(); hud();
+    setTimeout(() => openBoard(S.daily), reduce.matches ? 0 : 1500);
+  };
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  let lbDay = 0;
+  const openBoard = (day) => {
+    lbDay = day;
+    const h = dhist()[day], mine = MODE === 'daily' && S.daily === day ? S : savedDaily(day);
+    $('lbT').textContent = `Daily #${day - DAILY_START + 1}`;
+    $('lbSub').textContent = h ? `Your time ${fmtT(h.t)}` + (h.w ? ` (${fmtT(h.s)} + ${h.w * 10}s for ${h.w} blocked tap${h.w === 1 ? '' : 's'})` : ', no blocked taps') : (day === utcDay() ? 'Fastest first. Each blocked tap adds 10 seconds.' : 'Fastest first.');
+    document.querySelectorAll('#lbDay button').forEach((b) => b.classList.toggle('on', +b.dataset.o === day - utcDay()));
+    const canPost = h && !h.posted && mine && mine.token && day >= utcDay() - 1;
+    $('lbForm').hidden = !canPost;
+    $('lbName').value = store.get('af-nick') || '';
+    $('lbMsg').textContent = h && !h.posted && mine && !mine.token ? 'This one started offline, so it can\'t be ranked.' : h && h.posted ? `Posted as ${store.get('af-nick')}` + (h.rank ? `: #${h.rank}` : '') : '';
+    $('scrim').classList.add('on'); $('lb').classList.add('on');
+    loadBoard(day);
+  };
+  const loadBoard = (day) => {
+    $('lbList').innerHTML = '<li class="lb-note">Loading…</li>';
+    const me = (store.get('af-nick') || '').toLowerCase();
+    api('/api/board?day=' + day).then((j) => {
+      if (lbDay !== day) return;
+      $('lbList').innerHTML = j.entries.length ? j.entries.map((e) => `<li class="${e.name.toLowerCase() === me ? 'me' : ''}"><span class="rk">${e.rank}</span><span class="nm">${esc(e.name)}</span><span class="tm">${fmtT(e.t)}${e.w ? `<small>${e.w} blocked</small>` : ''}</span></li>`).join('') + (j.total > j.entries.length ? `<li class="lb-note">${j.total} players in all</li>` : '') : '<li class="lb-note">No times yet. Be the first.</li>';
+    }).catch(() => { if (lbDay === day) $('lbList').innerHTML = '<li class="lb-note">Can\'t reach the leaderboard. Check your connection.</li>'; });
+  };
+  $('lbForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const day = lbDay, mine = MODE === 'daily' && S.daily === day ? S : savedDaily(day), name = $('lbName').value.trim();
+    if (!name) { $('lbMsg').textContent = 'Pick a nickname first.'; return; }
+    $('lbPost').disabled = true; $('lbMsg').textContent = 'Posting…';
+    try {
+      const j = await api('/api/score', { day, name, key: store.get('af-key') || null, seq: mine.seq, secs: mine.secs, token: mine.token });
+      if (j.key) store.set('af-key', j.key);
+      store.set('af-nick', j.name);
+      const h = dhist(); h[day] = { ...h[day], posted: true, rank: j.rank }; store.set('af-dhist', JSON.stringify(h));
+      openBoard(day);
+      $('lbMsg').textContent = `Posted. You're #${j.rank} of ${j.total} today.`;
+    } catch (err) { $('lbMsg').textContent = err.message; } finally { $('lbPost').disabled = false; }
+  });
+  $('lbDay').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) openBoard(utcDay() + +b.dataset.o); });
+  $('lbDone').addEventListener('click', closeSheet);
+  $('lbBtn').addEventListener('click', () => openBoard(MODE === 'daily' ? S.daily : utcDay()));
+  $('dailyBtn').addEventListener('click', () => {
+    if (MODE === 'daily') { backToLevels(); return; }
+    const d = utcDay(); loadDaily(d, savedDaily(d));
+    if (S.done) openBoard(d);
+    else if (!store.get('af-dtip')) { toast('Daily puzzle: clear it as fast as you can. Each blocked tap adds 10 seconds.'); store.set('af-dtip', '1'); }
+  });
+
+  // ---- Stats sheet
+  const fmtDur = (sec) => { sec = Math.round(sec || 0); const h = (sec / 3600) | 0, m = ((sec % 3600) / 60) | 0; return h ? `${h}h ${m}m` : m ? `${m}m` : `${sec}s`; };
+  const tile = ([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`;
+  const openStats = () => {
+    const h = dhist(), days = Object.keys(h).map(Number).sort((a, b) => a - b);
+    let run = 0, best = 0, prev = null;
+    for (const d of days) { run = prev !== null && d === prev + 1 ? run + 1 : 1; best = Math.max(best, run); prev = d; }
+    const cur = prev !== null && prev >= utcDay() - 1 ? run : 0, times = days.map((d) => h[d].t), ranks = days.map((d) => h[d].rank).filter(Boolean);
+    const sv = Object.values(STARS), stars = sv.reduce((a, b) => a + b, 0), reached = unlocked();
+    const acc = ST.moves ? Math.round(100 * (1 - (ST.wrong || 0) / ST.moves)) + '%' : '–';
+    $('stProg').style.width = (100 * (reached - 1) / MAX_LEVEL) + '%';
+    $('stTier').textContent = `${tierOf(reached)} · ${reached - 1} of ${MAX_LEVEL} levels cleared`;
+    $('stL').innerHTML = [[reached, 'level reached'], [stars + '★', 'stars earned'], [sv.filter((v) => v === 3).length, 'three-star levels'], [ST.lines || 0, 'lines cleared'], [acc, 'tap accuracy'], [ST.hints || 0, 'hints used']].map(tile).join('');
+    $('stD').innerHTML = [[days.length, 'days played'], [times.length ? fmtT(Math.min(...times)) : '–', 'best time'], [times.length ? fmtT(times.reduce((a, b) => a + b, 0) / times.length) : '–', 'average time'], [cur, 'day streak'], [best, 'best streak'], [ranks.length ? '#' + Math.min(...ranks) : '–', 'best rank']].map(tile).join('');
+    $('stT').textContent = `Time played: ${fmtDur(ST.secs)} · ${ST.moves || 0} taps`;
+    document.querySelectorAll('.sheet.on').forEach((e) => e.classList.remove('on'));
+    $('scrim').classList.add('on'); $('statsSheet').classList.add('on');
+  };
+  $('statsBtn').addEventListener('click', openStats);
+  $('stDone').addEventListener('click', closeSheet);
+
+  // ---- Music tracks
+  $('tracks').innerHTML = Object.entries(TRACKS).map(([id, t]) => `<button data-k="${id}">${t.name}</button>`).join('');
+  const trackUI = () => document.querySelectorAll('#tracks button').forEach((b) => b.classList.toggle('on', b.dataset.k === Sound.track));
+  Sound.setTrack(store.get('af-track') || 'drift'); trackUI();
+  $('tracks').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    Sound.setTrack(b.dataset.k); store.set('af-track', b.dataset.k); trackUI();
+    if (!musicWanted) { musicWanted = true; store.set('af-music', '1'); Sound.set(true); musicUI(); }
+  });
+
   const toast = (t) => { const e = $('tip'); e.textContent = t; e.classList.remove('off'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.add('off'), 3200); };
   const start = (d) => {
     const lv = Math.min(MAX_LEVEL, +(store.get('arrowflow-level') || store.get('unwind-level')) || 1);
     if (TRIAL) load(TRIAL);
     else if (d && d.level) load(d.level, { level: d.level, gone: d.gone || [], lives: d.lives ?? 3, moves: d.moves || 0, hints: d.hints || 0 });
+    else if (store.get('af-mode') === 'daily' && savedDaily(utcDay())) loadDaily(utcDay(), savedDaily(utcDay()));
     else {
       const sv = savedGame(lv);
       load(lv, sv);

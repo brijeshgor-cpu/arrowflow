@@ -2,6 +2,34 @@
 
 Every change gets a version number. The game shows the current one in Settings, and each version has a git tag.
 
+## v1.16 (2026-12-21): daily puzzle, global leaderboard, stats, calmer clears, five music tracks
+- **Daily puzzle** (calendar icon in the header; a red dot means today's is waiting):
+  - one new board a day for everyone, by UTC date (midnight UK time in winter);
+  - always at least level-150 difficulty (each day picks 150–250 at random), from its own seeds and board shapes, so it's never a classic level;
+  - played against the clock, with no lives and no hints: each blocked tap adds 10 seconds;
+  - the timer runs only while the game is on screen, and your daily progress saves like the levels do;
+  - tap the calendar again (or "Back to level N" in Settings) to return to your levels.
+- **Global daily leaderboard** (trophy icon in the daily, and after you finish): fastest time first. Today and Yesterday tabs.
+  - Pick a nickname the first time you post. It's claimed for your device, like Word Rush.
+  - The server rebuilds the day's board, replays your taps and checks the time, so made-up times are refused.
+  - You need a connection when you open the daily for it to be ranked; one time per nickname per puzzle.
+  - Runs on a new Cloudflare Worker, `bg27-arrowflow` (see `worker/`).
+- **Your stats** (Settings): level reached and progress through the tiers, stars earned, three-star levels, lines cleared,
+  tap accuracy, hints used, time played; daily days played, best and average time, current and best streak, best rank.
+  Stars count from this version on.
+- **Calmer clears:**
+  - lines glide out slowly with an ease-in-out and fade gently;
+  - the dots fill in along the line's path behind it;
+  - clearing a level sends a slow ripple of light across the dot grid before the results card;
+  - softer, slower level-clear chime.
+- **Five music tracks** (Settings → Track), all generated live, crossfading when you switch:
+  - Drift: the original;
+  - Rain: minor and mellow over soft rain;
+  - Tide: slow swells over the sound of the sea;
+  - Glow: warm electric-piano chords;
+  - Night: sparse music box in a minor key.
+  Move sounds follow the track's key.
+
 ## v1.15 (2026-12-21): softer move sound
 - The sound when a line slides out is softer:
   - less than half as loud (about 8 dB quieter), level with the music's own bell notes;

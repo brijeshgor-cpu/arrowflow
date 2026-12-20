@@ -2,6 +2,14 @@
 
 Every change gets a version number. The game shows the current one in Settings, and each version has a git tag.
 
+## v1.15 (2026-12-21): softer move sound
+- The sound when a line slides out is softer:
+  - less than half as loud (about 8 dB quieter), level with the music's own bell notes;
+  - a gentler start (25 ms fade-in instead of 5 ms), so no click;
+  - more muffled (filtered at 1.5 kHz instead of 2.6 kHz);
+  - no jumps up an extra octave every fifth move: notes stay in one comfortable range of the same pentatonic scale.
+- The blocked and level-cleared sounds are unchanged.
+
 ## v1.14 (2026-12-21): play offline
 - A service worker (`sw.js`) keeps a copy of the game, its icons and fonts on the device after the first visit. It then plays with no connection: in the browser, from the home-screen app, or in airplane mode.
 - Online, the page still checks for a new version first (waiting at most 4 seconds), so updates arrive as before.

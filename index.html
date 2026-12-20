@@ -209,7 +209,7 @@ g.bad{animation:shake .32s}
     const fx = (kind, i = 0) => {
       if (!on || !ctx) return;
       const t = ctx.currentTime + 0.01;
-      if (kind === 'move') voice(fxBus, 'sine', hz(KEY + 12 + PENTA[i % 5] + 12 * ((i / 5 | 0) % 2)), t, 0.005, 0.02, 0.9, 0.12, 2600, true);
+      if (kind === 'move') voice(fxBus, 'sine', hz(KEY + 12 + PENTA[i % 5]), t, 0.025, 0.02, 0.7, 0.05, 1500, true); // soft: about as loud as the music's bell notes, rounder start, no high octave
       if (kind === 'block') { voice(fxBus, 'sine', hz(KEY - 17), t, 0.005, 0.03, 0.35, 0.22, 500, false); voice(fxBus, 'triangle', hz(KEY - 11), t, 0.005, 0.02, 0.25, 0.06, 600, false); }
       if (kind === 'clear') [0, 4, 7, 11, 14].forEach((iv, k) => voice(fxBus, 'sine', hz(KEY + 12 + iv), t + k * 0.11, 0.005, 0.05, 1.8, 0.09, 3000, true));
     };
@@ -346,7 +346,7 @@ g.bad{animation:shake .32s}
     return { cols: lv.cols, rows: lv.rows, arrows: lv.arrows, score: lv.score };
   };
 
-  const VERSION = 'v1.14';
+  const VERSION = 'v1.15';
   // Try any level with ?level=N (a test run: clearing it doesn't change your saved progress).
   let TRIAL = Math.min(MAX_LEVEL, Math.max(0, +new URLSearchParams(location.search).get('level') | 0));
   $('ver').textContent = 'ArrowFlow ' + VERSION;

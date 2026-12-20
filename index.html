@@ -359,6 +359,7 @@ body:not(.daily) #lbBtn{display:none}
   const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 
   /* GEN:START: the level generator, shared with worker/ (the daily leaderboard checks solves with it). No DOM code in here. */
+  const WD = [20, 8, 4]; // depth weights: reach the deepest chain, keep each round narrow, deepen the lines it blocks
   const rng = (seed) => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
   // Difficulty curve over 100 levels. 1-5 warm up; from 6 the grid, density, line length and
@@ -367,17 +368,20 @@ body:not(.daily) #lbBtn{display:none}
   const TIERS = [[5, 'Beginner'], [30, 'Challenging'], [70, 'Hard'], [120, 'Expert'], [180, 'Master'], [250, 'Grandmaster']];
   const tierOf = (n) => TIERS.find(([m]) => n <= m)[1];
   const hintsFor = (n) => (n <= 5 ? Infinity : 3);
-  // Difficulty. 1-5 beginner boards. From 6 the board jumps to 10x16 packed with long, winding
-  // lines, and keeps growing to about 22x35 by level 100, while placement gets trickier fast.
+  // Difficulty. 1-5 beginner boards. From 6 the board is 14x22 packed with long, winding lines and grows
+  // to 25x40 by level 100, then stops. After that difficulty comes from depth, not size: longer chains of
+  // lines blocking each other, with fewer lines free at any moment (often just one).
   //   cols/rows: board size   fill: share of cells covered   minLen/maxLen: line length
   //   straight: chance a line keeps going straight   M: options tried per line (keeps the trickiest)
   //   chain: chance a new line starts in another line's way out   t: trickiness 0-1
-  const params = (n) => {
+  const params = (n, legacy) => {
+    if (legacy) { const z = (n - 6) / (MAX_LEVEL - 6), h = Math.min(1, (n - 5) / 20) ** 0.5, cols = Math.round(14 + 22 * z ** 0.7); return { cols, rows: Math.round(cols * 1.6), fill: 0.92 + 0.05 * z, minLen: 2, maxLen: 10 + Math.round(30 * z), straight: 0.62, M: 6 + Math.round(8 * h), chain: 0.55 + 0.4 * h, K: 2, pick: 1, t: 0.6 + 0.4 * h, dec: Math.min(1, (n - 5) / 50) ** 0.6, legacy: 1 }; } // v1.18 rules, for dailies up to DEPTH_DAY
     if (n <= 5) { const cols = [5, 6, 6, 7, 7][n - 1]; return { cols, rows: Math.round(cols * 1.45), fill: 0.62 + n * 0.04, minLen: 2, maxLen: [3, 4, 4, 5, 6][n - 1], straight: 0.5, M: 1, chain: 0, K: 2, pick: 0, t: 0 }; }
-    const z = (n - 6) / (MAX_LEVEL - 6);                    // board size: 14x22 at level 6 up to 36x58 at 250
+    const z = Math.min(1, (n - 6) / 94);                    // board size: 14x22 at level 6, capped at 25x40 from level 100
     const h = Math.min(1, (n - 5) / 20) ** 0.5;             // trickiness: strong from the start, full by level 25
-    const cols = Math.round(14 + 22 * z ** 0.7);
-    return { cols, rows: Math.round(cols * 1.6), fill: 0.92 + 0.05 * z, minLen: 2, maxLen: 10 + Math.round(30 * z), straight: 0.62, M: 6 + Math.round(8 * h), chain: 0.55 + 0.4 * h, K: n >= 20 ? 2 : 1, pick: 1, t: 0.6 + 0.4 * h, dec: Math.min(1, (n - 5) / 50) ** 0.6 };
+    const deep = ((n - 5) / (MAX_LEVEL - 5)) ** 0.8;        // depth: how hard lines are pushed into long chains of blockers, 0 to 1
+    const cols = Math.round(14 + 11 * z ** 0.7);
+    return { cols, rows: Math.round(cols * 1.6), fill: 0.92 + 0.04 * z, minLen: 2, maxLen: 10 + Math.round(12 * z), straight: 0.62, M: 6 + Math.round(8 * h + 10 * deep), chain: 0.55 + 0.4 * h, K: n >= 20 ? 2 + Math.round(4 * deep) : 1, pick: 1, t: 0.6 + 0.4 * h, dec: Math.min(1, (n - 5) / 50) ** 0.6, deep };
   };
 
   // Every level is solvable. The generator keeps a solving order and inserts each new line into it:
@@ -391,7 +395,8 @@ body:not(.daily) #lbBtn{display:none}
     const dec = P.dec || 0;
     const rayOwners = new Map(); // cell -> ids whose way out passes through it
     const inside = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows;
-    let filled = 0, pos = new Map();
+    let filled = 0, pos = new Map(), top = 0;
+    const lvl = [], cnt = []; // chain level: the round this line comes free in if you clear every free line each round
     const fit = (body) => {
       const k = body.length, own = new Set(body.map(([a, b]) => b * cols + a));
       const head = body[k - 1], dir = [head[0] - body[k - 2][0], head[1] - body[k - 2][1]];
@@ -400,10 +405,13 @@ body:not(.daily) #lbBtn{display:none}
       while (inside(x, y)) { const i = y * cols + x; if (own.has(i)) return null; ray.push(i); x += dir[0]; y += dir[1]; }
       let lo = 0, hi = order.length, before = 0, after = 0;
       let gap = -1, k2 = 0;
-      for (const i of ray) { if (occ[i] >= 0) { before++; lo = Math.max(lo, pos.get(occ[i]) + 1); if (gap < 0) gap = k2; } k2++; }
-      for (const i of own) { const ow = rayOwners.get(i); if (ow) for (const id of ow) { after++; hi = Math.min(hi, pos.get(id)); } }
+      let lv = 1, raise = 0;
+      for (const i of ray) { if (occ[i] >= 0) { before++; lo = Math.max(lo, pos.get(occ[i]) + 1); lv = Math.max(lv, lvl[occ[i]] + 1); if (gap < 0) gap = k2; } k2++; }
+      const aft = [];
+      for (const i of own) { const ow = rayOwners.get(i); if (ow) for (const id of ow) { after++; hi = Math.min(hi, pos.get(id)); aft.push(id); } }
       if (lo > hi) return null;
-      return { cells: body, dir, own, ray, before, after, lo, hi, gap };
+      for (const id of aft) raise = Math.max(raise, lv + 1 - lvl[id]);
+      return { cells: body, dir, own, ray, before, after, lo, hi, gap, lv, raise };
     };
     const walk = (s, maxLen) => {
       const cells = [[s % cols, Math.floor(s / cols)]], seen = new Set([s]);
@@ -430,11 +438,14 @@ body:not(.daily) #lbBtn{display:none}
       arrows.push({ id, cells: c.cells, dir: c.dir });
       order.splice(c.lo + Math.floor(rand() * (c.hi - c.lo + 1)), 0, id);
       filled += c.cells.length;
+      // chain levels: this line, then every line it now blocks, rise as needed
+      lvl[id] = c.lv; cnt[c.lv] = (cnt[c.lv] || 0) + 1; const q = [id];
+      while (q.length) { const u = q.pop(); top = Math.max(top, lvl[u]); for (const [x, y] of arrows[u].cells) for (const v of rayOwners.get(y * cols + x) || []) if (v !== u && lvl[v] < lvl[u] + 1) { cnt[lvl[v]]--; lvl[v] = lvl[u] + 1; cnt[lvl[v]] = (cnt[lvl[v]] || 0) + 1; q.push(v); } }
       // Decoy: keep the cells in front of a blocked line empty, so its blocker sits further down the line of sight.
       if (dec && c.before > 0 && c.gap >= 1 && rand() < dec) for (let k = 0; k < Math.min(c.gap, 6); k++) if (!resv[c.ray[k]]) { resv[c.ray[k]] = 1; nres++; }
     };
     // Main pass: long winding lines, each the trickiest of M tries. Then a pass of short lines fills the gaps.
-    for (const [maxLen, M, cap] of [[P.maxLen, P.M, 40 + N / 3], [3, 3, 30 + N / 2]]) {
+    for (const [maxLen, M, cap] of [[P.maxLen, P.M, 40 + N / 3], [3, 3 + Math.round(9 * (P.deep || 0)), 30 + N / 2]]) {
       for (let misses = 0; misses < cap && filled < fill * (N - nres); ) {
         const empty = [], inRay = [];
         for (let i = 0; i < N; i++) if (occ[i] < 0 && !resv[i]) { empty.push(i); if (rayOwners.has(i)) inRay.push(i); }
@@ -448,7 +459,10 @@ body:not(.daily) #lbBtn{display:none}
           // Tricky: starts blocked, blocks others, long way out (looks free but a far line is in the way),
           // not pointing straight off the edge. Beginner levels prefer free lines.
           const blocked = c.before > 0, edge = c.ray.length === 0;
-          c.score = (dec && blocked ? Math.min(c.gap, 6) * 0.7 * dec + Math.min(c.before, 4) * 0.4 * dec : 0) + (blocked ? 3 * hard - 1 : 1 - hard) + Math.min(c.after, 3) * 1.5 * hard + Math.min(c.ray.length, 8) * 0.25 * hard - (edge ? 3 * hard : 0) + c.cells.length * 0.08 + rand() * 0.6;
+          c.score = (dec && blocked ? Math.min(c.gap, 6) * 0.7 * dec + Math.min(c.before, 4) * 0.4 * dec : 0) + (blocked ? 3 * hard - 1 : 1 - hard) + Math.min(c.after, 3) * 1.5 * hard + Math.min(c.ray.length, 8) * 0.25 * hard - (edge ? 3 * hard : 0) + c.cells.length * 0.08 + rand() * 0.6
+            // depth: reward lines that extend the longest chains (blocked by a deep line, or deepening the lines they block)
+            // and keep each round narrow (few lines come free at the same time)
+            + (P.deep ? P.deep * (WD[0] * c.lv / (top + 1) + WD[1] / (1 + (cnt[c.lv] || 0)) + WD[2] * Math.min(c.raise, 2)) : 0);
           if (!best || c.score > best.score) best = c;
         }
         if (!best) { misses++; continue; }
@@ -459,7 +473,7 @@ body:not(.daily) #lbBtn{display:none}
   };
   // How hard a board is: how few lines can move at the start, and how many rounds it takes
   // to clear it if you remove every free line each round (the longest chain of blockers).
-  const rate = (lv) => {
+  const rate = (lv, legacy) => {
     const { cols, rows, arrows, occ } = lv, left = new Set(arrows.map((a) => a.id)), o = occ.slice();
     const isFree = (a) => { const [hx, hy] = a.cells[a.cells.length - 1]; let x = hx + a.dir[0], y = hy + a.dir[1]; while (x >= 0 && y >= 0 && x < cols && y < rows) { if (o[y * cols + x] >= 0) return false; x += a.dir[0]; y += a.dir[1]; } return true; };
     let depth = 0, free0 = 0, decoy = 0;
@@ -471,7 +485,8 @@ body:not(.daily) #lbBtn{display:none}
       fr.forEach((a) => { left.delete(a.id); a.cells.forEach(([x, y]) => (o[y * cols + x] = -1)); });
       depth++;
     }
-    return depth + 6 * (1 - free0 / arrows.length) + arrows.length * 0.2 + 40 * decoy / arrows.length;
+    if (legacy) return depth + 6 * (1 - free0 / arrows.length) + arrows.length * 0.2 + 40 * decoy / arrows.length;
+    return depth + 30 * depth / arrows.length + 6 * (1 - free0 / arrows.length) + 40 * decoy / arrows.length;
   };
   // Shaped boards, to mix things up: the lines fill a shape instead of the whole rectangle. Lines still
   // slide out through the empty space around it. u and v run from -1 to 1 across the board; a is rows ÷ cols.
@@ -520,18 +535,20 @@ body:not(.daily) #lbBtn{display:none}
   // from its own seeds and shapes, so it never repeats a classic level.
   const DAILY_START = 20807; // UTC day of Daily #1 (20 Dec 2026)
   const dailyLevel = (day) => 70 + Math.floor(rng(day * 7349 + 31)() * 51);
+  const DEPTH_DAY = 20808; // dailies from this day (Daily #2) use the depth rules; earlier ones keep their boards
   const buildDaily = (day) => {
-    let P = Object.assign({}, params(dailyLevel(day))), r = rng(day * 15485863 + 7);
+    const old = day < DEPTH_DAY;
+    let P = Object.assign({}, params(dailyLevel(day), old)), r = rng(day * 15485863 + 7);
     P.rows = Math.round(P.cols * (1.45 + r() * 0.3));
     // about one day in five is a shaped board (from Daily #2)
     const rs = rng(day * 2246822519 + 3), pickS = rs() < 0.2, sid = SHAPE_IDS[(day * 3 + Math.floor(day / 10)) % SHAPE_IDS.length];
     if (day > DAILY_START && pickS) P = shaped(P, sid);
-    const cands = [0, 1].map((k) => { const lv = genOne(rng(day * 104723 + 9001 + k * 7919), P); lv.score = rate(lv); return lv; }).sort((a, b) => b.score - a.score);
+    const cands = Array.from({ length: Math.max(2, P.K) }, (_, k) => k).map((k) => { const lv = genOne(rng(day * 104723 + 9001 + k * 7919), P); lv.score = rate(lv, old); return lv; }).sort((a, b) => b.score - a.score);
     return { cols: cands[0].cols, rows: cands[0].rows, arrows: cands[0].arrows, score: cands[0].score, mask: cands[0].mask, shape: P.shape || null };
   };
   /* GEN:END */
 
-  const VERSION = 'v1.18';
+  const VERSION = 'v1.19';
   // Try any level with ?level=N (a test run: clearing it doesn't change your saved progress).
   let TRIAL = Math.min(MAX_LEVEL, Math.max(0, +new URLSearchParams(location.search).get('level') | 0));
   $('ver').textContent = 'ArrowFlow ' + VERSION;

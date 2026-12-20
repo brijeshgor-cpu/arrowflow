@@ -2,6 +2,23 @@
 
 Every change gets a version number. The game shows the current one in Settings, and each version has a git tag.
 
+## v1.19 (2026-12-21): difficulty from depth, not size
+- **Deeper puzzles:** the generator now tracks, for every line, how long the chain of lines blocking it is. From level 6 it increasingly prefers lines that extend the longest chains and keep each step narrow, so later levels need more tracing of what blocks what.
+- **Boards stop growing at level 100** (25×40, about 100–115 lines). Levels 100–250 get harder through depth instead of size, with much less scrolling on a phone.
+- The chain of moves to clear a board is longer, and far more steps leave only one line free:
+
+  | | v1.18 | v1.19 |
+  |---|---|---|
+  | Level 100 | 25×40, 95 lines, 28 steps, 17% with one free line | 25×40, 102 lines, 46 steps, 38% |
+  | Level 200 | 33×53, 152 lines, 39 steps, 11% | 25×40, 114 lines, 51 steps, 40% |
+  | Level 245 | 45×45, 168 lines, 45 steps, 14% | 31×31, 104 lines, 53 steps, 46% |
+  | Daily | 25×41, 99 lines, 31 steps, 20% | 25×41, 113 lines, 50 steps, 33% |
+
+  (Averages of 5 boards. A step means clearing every free line at once, so the step count is the longest chain of blockers.)
+- **Daily:** the new rules start with Daily #2 (21 Dec). Daily #1 keeps its board and leaderboard.
+- Every classic level from 6 has a new board, so a level in progress starts fresh. Your unlocked level, stars and stats are kept.
+- The leaderboard server was updated to match.
+
 ## v1.18 (2026-12-21): shaped boards
 - **Shaped boards** in both modes: heart, diamond, circle, ring, cross, hourglass, two blocks, arch, steps and wave. The lines and the dot grid fill only the shape.
   - **Classic:** from level 6, two levels in every ten, at random places in each ten. Every shape turns up about once every 50 levels (48 shaped levels in all).

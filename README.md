@@ -12,18 +12,18 @@ To host it for free, turn on GitHub Pages (Settings → Pages → Deploy from br
 
 ## Versions
 
-See [CHANGELOG.md](CHANGELOG.md). The current version shows at the bottom of the screen.
+See [CHANGELOG.md](CHANGELOG.md). The current version shows in Settings.
 
 ## Features
 
 - 250 levels in six tiers (Beginner, Challenging, Hard, Expert, Master, Grandmaster): 5 beginner levels, then dense boards of long winding lines from 14×22 (about 56 lines) up to 36×58 (about 207 lines), with only a few lines free at the start
-- Pinch to zoom, drag to pan, or use the zoom buttons on big boards
+- Full-screen board: squares stay at least 26 px and big boards scroll; pinch (or ctrl/⌘ + wheel) to resize
 - 3 lives per level; unlimited hints in the warm-up, then 3 per level
 - Every level can be solved: the generator keeps a solving order and only adds a line where it fits into that order
-- Full-screen, minimal design: slim header with level and lives, progress bar and move counter, icon dock (Restart, Hint, Skip)
+- Minimal design: one slim header row with level, lives and icons for Hint, Restart and Settings, plus a thin progress line
 - Level-cleared and out-of-lives sheets with a 3-star rating (one per life left), moves and best level
 - One-time tip on the first level; light vibration on Android for moves and mistakes
 - Lines slide out along their own path when cleared
-- Relaxing ambient music generated live in the browser (no audio files), soft sound effects, Music on/off in the dock
-- Light and dark mode, keyboard play (Tab to a line, Enter to move it), reduced-motion support
+- Relaxing ambient music generated live in the browser (no audio files), soft sound effects, Music on/off in Settings
+- Auto, Light or Dark theme in Settings, keyboard play (Tab to a line, Enter to move it), reduced-motion support
 - Remembers the level you reached on that device

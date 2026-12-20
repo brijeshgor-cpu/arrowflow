@@ -1,6 +1,21 @@
 # Changelog
 
-Every change gets a version number. The game shows the current one at the bottom of the screen, and each version has a git tag.
+Every change gets a version number. The game shows the current one in Settings, and each version has a git tag.
+
+## v1.9 (2026-12-20): full-screen board, Settings, themes
+- The board takes almost the whole screen. The header is one slim row: level and tier, lives, and three small icons (Hint with a count badge, Restart, Settings).
+- Settings (gear icon) holds:
+  - Music on/off;
+  - Theme: Auto, Light or Dark (remembered on the device);
+  - Board size: smaller, fit, bigger;
+  - Next level (when it's unlocked);
+  - the version number.
+- Removed the bottom button bar, the "lines left" and move counters, and the version line. A thin progress line stays under the header. Moves still show on the level-cleared card.
+- Big boards keep grid squares of at least 26 px and scroll instead of shrinking:
+  - phones in portrait fill the screen width; level 100 is about 632×996 px, level 250 about 944×1516 px;
+  - scroll with one finger; a scroll never moves a line (a tap only counts if the finger barely moved and the board didn't scroll);
+  - pinch to resize, or ctrl/⌘ + scroll wheel on a computer.
+- A hint scrolls the board so the line it points out is in the middle.
 
 ## v1.8 (2026-12-20): 250 levels, much bigger boards, zoom
 - 250 levels. Tiers: Beginner (1–5), Challenging (6–30), Hard (31–70), Expert (71–120), Master (121–180), Grandmaster (181–250).

@@ -18,20 +18,28 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-.app{height:100dvh;max-width:640px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 20px)}
-header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
-.logo{display:flex;align-items:center;gap:8px;font:700 17px 'Space Grotesk',sans-serif;letter-spacing:-.02em}
-.lvl{text-align:center;line-height:1}
-.lvl small{display:block;font-size:11px;font-weight:500;color:var(--mute);margin-bottom:3px}
-.lvl b{font:700 28px 'Space Grotesk',sans-serif;letter-spacing:-.03em}
-.lives{justify-self:end;display:flex;gap:5px}
-.lives i{width:18px;height:6px;border-radius:9px;background:var(--bad);transition:background .3s,transform .3s}
+.app{height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:0 12px;height:40px;width:100%;max-width:760px;margin:0 auto}
+.lvl{display:flex;align-items:baseline;gap:7px;line-height:1;white-space:nowrap}
+.lvl b{font:700 20px 'Space Grotesk',sans-serif;letter-spacing:-.03em}
+.lvl small{font-size:11px;font-weight:500;color:var(--mute)}
+.lives{display:flex;gap:4px}
+.lives i{width:14px;height:5px;border-radius:9px;background:var(--bad);transition:background .3s,transform .3s}
 .lives i.gone{background:var(--soft);transform:scaleX(.6)}
-.prog{margin-top:16px;display:flex;align-items:center;gap:12px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
-.bar{flex:1;height:3px;border-radius:9px;background:var(--soft);overflow:hidden}
+.icons{justify-self:end;display:flex;gap:4px}
+.ic{position:relative;width:36px;height:36px;border:0;border-radius:11px;background:transparent;color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer;transition:background .15s,transform .12s}
+.ic:active{transform:scale(.9);background:var(--soft)}
+@media (hover:hover){.ic:hover{background:var(--soft)}}
+.ic:disabled{opacity:.3;cursor:default}
+.ic:focus-visible,.sheet button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ic em{position:absolute;top:3px;right:2px;min-width:14px;height:14px;padding:0 3px;border-radius:9px;background:var(--acc);color:#fff;font:600 9px/14px Inter,sans-serif;font-style:normal;text-align:center}
+.ic em:empty{display:none}
+.bar{height:2px;width:calc(100% - 24px);max-width:736px;margin:6px auto 0;border-radius:9px;background:var(--soft);overflow:hidden}
 .bar div{height:100%;width:0;background:var(--acc);transition:width .4s cubic-bezier(.2,.8,.2,1)}
-.stage{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;margin:14px 0;touch-action:none}
-svg#board{width:100%;flex:1;min-height:0;display:block;touch-action:none}
+.stage{flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding:6px}
+.stage::-webkit-scrollbar{width:4px;height:4px}.stage::-webkit-scrollbar-thumb{background:var(--soft);border-radius:9px}
+svg#board{flex:none;margin:auto;display:block;touch-action:pan-x pan-y}
 g.go{will-change:opacity}
 svg#board.in{animation:in .45s cubic-bezier(.2,.8,.2,1)}
 .dot{fill:var(--soft)}
@@ -44,30 +52,27 @@ g.arrow:focus-visible .ar,g.arrow:focus-visible .hd{stroke:var(--acc);fill:var(-
 g.hint .ar,g.hint .hd{stroke:var(--acc);animation:glow .7s ease-in-out 3}g.hint .hd{fill:var(--acc)}g.hint .ar{stroke-width:calc(var(--sw,2.2) * 2px)}
 g.go .ar,g.go .hd{stroke:var(--acc)}g.go .hd{fill:var(--acc)}
 g.press .ar,g.press .hd{stroke:var(--acc)}g.press .hd{fill:var(--acc)}g.press .ar{stroke-width:calc(var(--sw,2.2) * 1.8px)}
-.ver{margin:12px 0 0;text-align:center;font:500 11px Inter,sans-serif;color:var(--mute);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.ver{margin:14px 0 0;text-align:center;font:500 11px Inter,sans-serif;color:var(--mute);letter-spacing:.02em;font-variant-numeric:tabular-nums}
 g.bad .ar,g.bad .hd{stroke:var(--bad)}g.bad .hd{fill:var(--bad)}
 g.bad{animation:shake .32s}
-.tip{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;padding:9px 14px;border-radius:999px;white-space:nowrap;box-shadow:var(--shadow);transition:opacity .3s;pointer-events:none}
+.tip{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;padding:9px 14px;border-radius:999px;white-space:nowrap;box-shadow:var(--shadow);transition:opacity .3s;pointer-events:none}
 .tip.off{opacity:0;pointer-events:none}
-.zoom{display:flex;justify-content:center;gap:10px;margin-top:10px}
-.zoom[hidden]{display:none}
-.zoom button{width:44px;height:36px;border-radius:12px;border:0;background:var(--raise);color:var(--ink);display:grid;place-items:center;box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 16px -10px rgba(0,0,0,.3);cursor:pointer}
-.zoom button:disabled{opacity:.35}
-.zoom svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.dock{display:flex;justify-content:center;gap:22px}
-.dock button.on span{background:var(--acc);color:#fff}
-.dock button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:var(--mute);font:500 11px Inter,sans-serif;cursor:pointer}
-.dock button span{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--raise);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 18px -10px rgba(0,0,0,.25);transition:transform .12s}
-.dock button.main span{background:var(--ink);color:var(--bg)}
-.dock button:active span{transform:scale(.92)}
-.dock button:disabled{opacity:.35;cursor:default}
-.dock button:disabled span{transform:none}
-.dock button:focus-visible span,.sheet button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-.dock svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .scrim{position:fixed;inset:0;background:rgba(10,11,14,.28);opacity:0;pointer-events:none;transition:opacity .3s}
 .scrim.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:50%;bottom:0;width:min(640px,100%);transform:translate(-50%,105%);background:var(--raise);border-radius:28px 28px 0 0;padding:14px 24px calc(env(safe-area-inset-bottom) + 24px);box-shadow:0 -20px 50px -20px rgba(0,0,0,.3);transition:transform .45s cubic-bezier(.2,.9,.2,1);text-align:center;visibility:hidden}
 .sheet.on{transform:translate(-50%,0);visibility:visible}
+.set{text-align:left}
+.set h3{margin:0 0 10px;font:700 22px 'Space Grotesk',sans-serif;letter-spacing:-.02em}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--soft);font-size:15px;font-weight:500}
+.row:last-of-type{border-bottom:0;margin-bottom:12px}
+.seg{display:flex;background:var(--bg);border-radius:11px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--mute);font:500 13px Inter,sans-serif;height:32px;min-width:52px;padding:0 10px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--raise);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg button:disabled{opacity:.35;cursor:default}
+.sw{width:50px;height:30px;border:0;border-radius:99px;background:var(--soft);position:relative;cursor:pointer;transition:background .2s;padding:0}
+.sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sw[aria-checked=true]{background:var(--acc)}.sw[aria-checked=true] i{transform:translateX(20px)}
+.set .wide:disabled{opacity:.35;cursor:default}
 .grab{width:36px;height:4px;border-radius:9px;background:var(--soft);margin:0 auto 22px}
 .stars{display:flex;justify-content:center;gap:8px;margin-bottom:16px}
 .stars i{width:34px;height:8px;border-radius:9px;background:var(--soft)}
@@ -78,8 +83,8 @@ g.bad{animation:shake .32s}
 .stats div{background:var(--bg);border-radius:16px;padding:12px 6px}
 .stats b{display:block;font:700 22px 'Space Grotesk',sans-serif}
 .stats small{font-size:12px;color:var(--mute)}
-.sheet button{width:100%;height:54px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);font:600 16px Inter,sans-serif;cursor:pointer}
-.sheet .ghost{background:transparent;color:var(--mute);height:44px;margin-top:6px;font-weight:500;font-size:14px}
+.sheet .wide{width:100%;height:54px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);font:600 16px Inter,sans-serif;cursor:pointer}
+.sheet .ghost{width:100%;border:0;cursor:pointer;background:transparent;color:var(--mute);height:44px;margin-top:6px;font-weight:500;font-size:14px}
 @keyframes shake{25%{transform:translate(var(--sx),var(--sy))}75%{transform:translate(calc(var(--sx)*-.5),calc(var(--sy)*-.5))}}
 @keyframes glow{50%{opacity:.35}}
 @keyframes in{from{opacity:0;transform:scale(.97)}}
@@ -89,27 +94,19 @@ g.bad{animation:shake .32s}
 <body>
 <div class="app">
   <header>
-    <div class="logo"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 17V9a4 4 0 0 1 4-4h8M13 2l3 3-3 3" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>ArrowFlow</div>
-    <div class="lvl"><small id="tier">Warm-up</small><b id="lvl">1</b></div>
+    <div class="lvl"><b id="lvl">1</b><small id="tier">Beginner</small></div>
     <div class="lives" id="lives" role="img" aria-label="3 lives left"><i></i><i></i><i></i></div>
-  </header>
-  <div class="prog"><span id="left">0 left</span><div class="bar"><div id="bar"></div></div><span id="moves">0 moves</span></div>
-  <div class="stage">
-    <svg id="board" role="group" aria-label="Puzzle board"></svg>
-    <div class="zoom" id="zoom" hidden>
-      <button id="zin" aria-label="Zoom in"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button>
-      <button id="zout" aria-label="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>
-      <button id="zfit" aria-label="Show whole board"><svg viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>
+    <div class="icons">
+      <button class="ic" id="hint" aria-label="Show a hint"><svg viewBox="0 0 20 20"><path d="M10 2.5a5 5 0 0 0-2.8 9.1V14h5.6v-2.4A5 5 0 0 0 10 2.5zM8 17h4"/></svg><em id="hintN"></em></button>
+      <button class="ic" id="restart" aria-label="Restart level"><svg viewBox="0 0 20 20"><path d="M3.5 10a6.5 6.5 0 1 0 2-4.7M3.5 2.5v3.5H7"/></svg></button>
+      <button class="ic" id="gear" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7"/></svg></button>
     </div>
-    <div class="tip off" id="tip">Tap a line to slide it out the way it points</div>
+  </header>
+  <div class="bar"><div id="bar"></div></div>
+  <div class="stage" id="stage">
+    <svg id="board" role="group" aria-label="Puzzle board"></svg>
   </div>
-  <nav class="dock" aria-label="Game controls">
-    <button id="restart" aria-label="Restart level"><span><svg viewBox="0 0 20 20"><path d="M3.5 10a6.5 6.5 0 1 0 2-4.7M3.5 2.5v3.5H7"/></svg></span>Restart</button>
-    <button id="hint" class="main" aria-label="Show a hint"><span><svg viewBox="0 0 20 20"><path d="M10 2.5a5 5 0 0 0-2.8 9.1V14h5.6v-2.4A5 5 0 0 0 10 2.5zM8 17h4"/></svg></span><em id="hintLbl" style="font-style:normal">Hint</em></button>
-    <button id="skip" aria-label="Next level"><span><svg viewBox="0 0 20 20"><path d="M5 4l6 6-6 6M14 4v12"/></svg></span>Next</button>
-    <button id="music" aria-pressed="false" aria-label="Music"><span><svg viewBox="0 0 20 20"><path d="M7.5 15.5V4.5l9-2v11M7.5 15.5a2.2 2.2 0 1 1-2.2-2.2 2.2 2.2 0 0 1 2.2 2.2zM16.5 13.5a2.2 2.2 0 1 1-2.2-2.2 2.2 2.2 0 0 1 2.2 2.2z"/></svg></span><em id="musicLbl" style="font-style:normal">Music</em></button>
-  </nav>
-  <p class="ver" id="ver"></p>
+  <div class="tip off" id="tip">Tap a line to slide it out the way it points</div>
 </div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
@@ -118,8 +115,18 @@ g.bad{animation:shake .32s}
   <h2 id="shT"></h2>
   <p id="shP"></p>
   <div class="stats" id="stats"></div>
-  <button id="shB"></button>
+  <button class="wide" id="shB"></button>
   <button class="ghost" id="shG">Replay level</button>
+</div>
+<div class="sheet set" id="set" role="dialog" aria-modal="true" aria-labelledby="setT">
+  <div class="grab"></div>
+  <h3 id="setT">Settings</h3>
+  <div class="row"><span>Music</span><button class="sw" id="music" role="switch" aria-checked="false" aria-label="Music"><i></i></button></div>
+  <div class="row"><span>Theme</span><div class="seg" id="theme" role="radiogroup" aria-label="Theme"><button data-t="auto">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div></div>
+  <div class="row"><span>Board size</span><div class="seg"><button id="zout" aria-label="Smaller board">&minus;</button><button id="zfit" aria-label="Fit board to screen">Fit</button><button id="zin" aria-label="Bigger board">+</button></div></div>
+  <button class="wide" id="skip">Next level</button>
+  <button class="ghost" id="setDone">Done</button>
+  <p class="ver" id="ver"></p>
 </div>
 <script>
 {
@@ -330,7 +337,7 @@ g.bad{animation:shake .32s}
     return { cols: lv.cols, rows: lv.rows, arrows: lv.arrows, score: lv.score };
   };
 
-  const VERSION = 'v1.8';
+  const VERSION = 'v1.9';
   $('ver').textContent = 'ArrowFlow ' + VERSION;
   let L, S, anims = 0;
 
@@ -392,10 +399,8 @@ g.bad{animation:shake .32s}
     const svg = $('board');
     svg.innerHTML = '';
     BASE = { x: -6, y: -6, w: L.cols * CS + 12, h: L.rows * CS + 12 };
-    Z.k = 1; Z.cx = BASE.x + BASE.w / 2; Z.cy = BASE.y + BASE.h / 2;
     svg.setAttribute('viewBox', `${BASE.x} ${BASE.y} ${BASE.w} ${BASE.h}`);
-    requestAnimationFrame(zoomSetup);
-    requestAnimationFrame(sizeStrokes);
+    zoomed = false; fitBoard(); $('stage').scrollTo(0, 0);
     if (L.cols <= 12) for (let y = 0; y < L.rows; y++) for (let x = 0; x < L.cols; x++) el('circle', { class: 'dot', cx: (x + 0.5) * CS, cy: (y + 0.5) * CS, r: 1.6 }, svg);
     for (const a of L.arrows) {
       if (GONE.has(a.id)) continue;
@@ -411,17 +416,16 @@ g.bad{animation:shake .32s}
   };
 
   const hud = () => {
-    const total = L.arrows.length, left = total - S.gone.length;
+    const total = L.arrows.length;
     $('lvl').textContent = S.level;
     $('tier').textContent = tierOf(S.level);
     const hl = hintsFor(S.level) - S.hints;
-    $('hintLbl').textContent = hl === Infinity ? 'Hint' : `Hint · ${hl}`;
+    $('hintN').textContent = hl === Infinity ? '' : hl;
     $('hint').disabled = hl <= 0;
     $('hint').setAttribute('aria-label', hl === Infinity ? 'Show a hint' : `Show a hint, ${hl} left`);
     $('skip').disabled = S.level >= unlocked() || S.level >= MAX_LEVEL;
+    $('skip').textContent = S.level >= MAX_LEVEL ? 'Last level' : $('skip').disabled ? 'Clear this level to unlock the next' : `Go to level ${S.level + 1}`;
     $('bar').style.width = (100 * S.gone.length / total) + '%';
-    $('left').textContent = `${left} left`;
-    $('moves').textContent = `${S.moves} move${S.moves === 1 ? '' : 's'}`;
     [...$('lives').children].forEach((i, k) => i.classList.toggle('gone', k >= S.lives));
     $('lives').setAttribute('aria-label', `${S.lives} ${S.lives === 1 ? 'life' : 'lives'} left`);
   };
@@ -436,7 +440,7 @@ g.bad{animation:shake .32s}
     $('scrim').classList.add('on'); $('sheet').classList.add('on');
     setTimeout(() => $('shB').focus(), 50);
   };
-  const closeSheet = () => { $('scrim').classList.remove('on'); $('sheet').classList.remove('on'); };
+  const closeSheet = () => { $('scrim').classList.remove('on'); $('sheet').classList.remove('on'); $('set').classList.remove('on'); };
 
   const slideOut = (a, steps, done) => {
     a.g.classList.add('go');
@@ -504,7 +508,6 @@ g.bad{animation:shake .32s}
   // Taps: fire on pointer release (not click), allow a little finger drift, and if the touch lands
   // between lines, pick the line in that grid cell or the nearest one within half a cell.
   const board = $('board');
-  let down = null;
   const pick = (e) => {
     const m = board.getScreenCTM();
     if (!m) return null;
@@ -523,89 +526,110 @@ g.bad{animation:shake .32s}
     }
     return best;
   };
-  // ---- Zoom and pan (pinch, drag when zoomed in, mouse wheel, or the +/− buttons)
-  let BASE = { x: 0, y: 0, w: 1, h: 1 }, fitCell = 40;
-  const Z = { k: 1, cx: 0, cy: 0, max: 1 };
-  const applyView = () => {
-    Z.k = Math.max(1, Math.min(Z.max, Z.k));
-    const w = BASE.w / Z.k, h = BASE.h / Z.k;
-    const r = board.getBoundingClientRect(), aspect = r.width / r.height || 1;
-    // visible area in board units (the svg keeps aspect, so one side shows a bit more)
-    const vw = Math.max(w, h * aspect), vh = Math.max(h, w / aspect);
-    Z.cx = Z.k === 1 ? BASE.x + BASE.w / 2 : Math.max(BASE.x + Math.min(vw, BASE.w) / 2, Math.min(BASE.x + BASE.w - Math.min(vw, BASE.w) / 2, Z.cx));
-    Z.cy = Z.k === 1 ? BASE.y + BASE.h / 2 : Math.max(BASE.y + Math.min(vh, BASE.h) / 2, Math.min(BASE.y + BASE.h - Math.min(vh, BASE.h) / 2, Z.cy));
-    board.setAttribute('viewBox', `${Z.cx - w / 2} ${Z.cy - h / 2} ${w} ${h}`);
+  // ---- Board size and scrolling. The board fills the screen; when a square would be smaller than
+  // MINC px it stays at MINC and the stage scrolls (natively). Pinch, ctrl/cmd + wheel or Settings resize it.
+  const stage = $('stage'), MINC = 26, MAXC = 72;
+  let BASE = { x: 0, y: 0, w: 1, h: 1 }, cellPx = 40, zoomed = false;
+  const fitRange = () => {
+    const W = stage.clientWidth - 12, H = stage.clientHeight - 12, bw = BASE.w / CS, bh = BASE.h / CS;
+    const wf = W / bw, all = Math.min(wf, H / bh);
+    return { all: Math.min(all, MAXC), def: Math.min(MAXC, all >= MINC ? all : Math.max(MINC, Math.min(wf, MINC * 1.3))) }; // too tall to fit: fill the width (up to ~34 px squares) and scroll
+  };
+  // the board's position inside the scrollable stage (svg elements have no offsetLeft)
+  const boardOff = () => { const b = board.getBoundingClientRect(), r = stage.getBoundingClientRect(); return { x: b.left - r.left + stage.scrollLeft, y: b.top - r.top + stage.scrollTop }; };
+  const setCell = (c, fx, fy) => {
+    const r = fitRange(), lo = Math.min(r.all, r.def), svg = board;
+    c = Math.max(lo, Math.min(Math.max(MAXC, r.def), c));
+    const sr = stage.getBoundingClientRect();
+    fx = fx ?? sr.left + stage.clientWidth / 2; fy = fy ?? sr.top + stage.clientHeight / 2;
+    const ox = fx - sr.left, oy = fy - sr.top, w0 = svg.clientWidth || 1, h0 = svg.clientHeight || 1;
+    const o0 = boardOff(), ux = (stage.scrollLeft + ox - o0.x) / w0, uy = (stage.scrollTop + oy - o0.y) / h0;
+    cellPx = c;
+    svg.style.width = (BASE.w / CS * c).toFixed(1) + 'px';
+    svg.style.height = (BASE.h / CS * c).toFixed(1) + 'px';
+    const o1 = boardOff();
+    stage.scrollLeft = ux * svg.clientWidth + o1.x - ox;
+    stage.scrollTop = uy * svg.clientHeight + o1.y - oy;
     sizeStrokes();
-    $('zin').disabled = Z.k >= Z.max - 0.01; $('zout').disabled = $('zfit').disabled = Z.k <= 1.01;
+    $('zin').disabled = c >= Math.max(MAXC, r.def) - 0.5; $('zout').disabled = c <= lo + 0.5;
+    $('zfit').disabled = Math.abs(c - r.all) < 0.5;
   };
-  const toUser = (sx, sy) => { const m = board.getScreenCTM(); return m ? new DOMPoint(sx, sy).matrixTransform(m.inverse()) : { x: Z.cx, y: Z.cy }; };
-  const zoomAt = (f, sx, sy) => {
-    const p = toUser(sx, sy), nk = Math.max(1, Math.min(Z.max, Z.k * f));
-    Z.cx = p.x + (Z.cx - p.x) * Z.k / nk; Z.cy = p.y + (Z.cy - p.y) * Z.k / nk; Z.k = nk; applyView();
-  };
-  const zoomSetup = () => {
-    const m = board.getScreenCTM();
-    fitCell = m ? CS * m.a * Z.k : 40;
-    Z.max = Math.max(1, 44 / fitCell);           // zoom in until a cell is about 44 px
-    $('zoom').hidden = Z.max < 1.3;
-    applyView();
-  };
-  new ResizeObserver(() => L && zoomSetup()).observe(board);
+  const fitBoard = () => setCell(fitRange().def);
+  let lastBox = '';
+  new ResizeObserver(() => {
+    if (!L) return;
+    const box = stage.clientWidth + 'x' + stage.clientHeight;
+    if (box === lastBox) return; lastBox = box;
+    zoomed ? setCell(cellPx) : fitBoard();
+  }).observe(stage);
+  const zoomBy = (f, x, y) => { zoomed = true; setCell(cellPx * f, x, y); };
+  $('zin').addEventListener('click', () => zoomBy(1.35));
+  $('zout').addEventListener('click', () => zoomBy(1 / 1.35));
+  $('zfit').addEventListener('click', () => { zoomed = true; setCell(fitRange().all); });
+  stage.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoomBy(Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY); }, { passive: false });
+  // Scroll the stage so a line is in the middle of the screen.
   const centerOn = (a) => {
-    if (Z.k <= 1) return;
-    const pts = a.cells.map(ctr);
-    Z.cx = pts.reduce((s, p) => s + p[0], 0) / pts.length; Z.cy = pts.reduce((s, p) => s + p[1], 0) / pts.length; applyView();
+    const pts = a.cells.map(ctr), k = cellPx / CS, o = boardOff();
+    const cx = (pts.reduce((s, p) => s + p[0], 0) / pts.length - BASE.x) * k + o.x;
+    const cy = (pts.reduce((s, p) => s + p[1], 0) / pts.length - BASE.y) * k + o.y;
+    stage.scrollTo({ left: cx - stage.clientWidth / 2, top: cy - stage.clientHeight / 2, behavior: reduce.matches ? 'auto' : 'smooth' });
   };
-  const ptrs = new Map();
-  let pinch = null, pan = null;
-  board.addEventListener('pointermove', (e) => {
-    if (!ptrs.has(e.pointerId)) return;
-    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (ptrs.size >= 2) {
-      const [p1, p2] = [...ptrs.values()], d = Math.hypot(p1.x - p2.x, p1.y - p2.y), mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
-      if (pinch) {
-        const m = board.getScreenCTM();
-        if (m) { Z.cx -= (mx - pinch.mx) / m.a; Z.cy -= (my - pinch.my) / m.a; }
-        zoomAt(d / pinch.d, mx, my);
-      }
-      pinch = { d, mx, my };
+
+  // ---- Taps. Touch: a tap only counts if the finger barely moved and the board didn't scroll, so
+  // scrolling never moves a line. Two fingers pinch to resize. Mouse and pen use pointer events.
+  const unpress = () => document.querySelectorAll('g.press').forEach((g) => g.classList.remove('press'));
+  let down = null, pinch = null;
+  const touchDist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  stage.addEventListener('touchstart', (e) => {
+    if (e.touches.length >= 2) {
+      down = null; unpress();
+      pinch = { d: touchDist(e.touches), c: cellPx };
       return;
     }
-    if (Z.k > 1 && down && (pan || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10)) {
-      const m = board.getScreenCTM();
-      if (!pan) { pan = { x: e.clientX, y: e.clientY }; unpress(); down.panned = true; }
-      if (m) { Z.cx -= (e.clientX - pan.x) / m.a; Z.cy -= (e.clientY - pan.y) / m.a; applyView(); }
-      pan = { x: e.clientX, y: e.clientY };
+    const t = e.touches[0];
+    if (!board.contains(e.target) && e.target !== stage) { down = null; return; }
+    const id = pick(t);
+    down = { id, x: t.clientX, y: t.clientY, sx: stage.scrollLeft, sy: stage.scrollTop, t: performance.now(), tid: t.identifier };
+    if (id != null) L.arrows[id].g?.classList.add('press');
+  }, { passive: true });
+  stage.addEventListener('touchmove', (e) => {
+    if (pinch && e.touches.length >= 2) {
+      e.preventDefault();
+      const [a, b] = e.touches;
+      zoomBy(pinch.c * touchDist(e.touches) / pinch.d / cellPx, (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
+      return;
     }
-  });
-  const endPtr = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) pan = null; };
-  board.addEventListener('wheel', (e) => { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002)), e.clientX, e.clientY); }, { passive: false });
-  $('zin').addEventListener('click', () => { const r = board.getBoundingClientRect(); zoomAt(1.6, r.left + r.width / 2, r.top + r.height / 2); });
-  $('zout').addEventListener('click', () => { const r = board.getBoundingClientRect(); zoomAt(1 / 1.6, r.left + r.width / 2, r.top + r.height / 2); });
-  $('zfit').addEventListener('click', () => { Z.k = 1; applyView(); });
-
-  const unpress = () => document.querySelectorAll('g.press').forEach((g) => g.classList.remove('press'));
+    const t = e.touches[0];
+    if (down && t && Math.hypot(t.clientX - down.x, t.clientY - down.y) > 10) { down = null; unpress(); }
+  }, { passive: false });
+  const touchEnd = (e, cancel) => {
+    if (e.touches.length < 2) pinch = null;
+    const d = down; down = null; unpress();
+    if (!d || e.touches.length) return;
+    const t = [...e.changedTouches].find((c) => c.identifier === d.tid);
+    if (!t || Math.hypot(t.clientX - d.x, t.clientY - d.y) > 10) return;
+    if (Math.abs(stage.scrollLeft - d.sx) > 2 || Math.abs(stage.scrollTop - d.sy) > 2) return;
+    if (cancel && performance.now() - d.t > 400) return;
+    if (e.cancelable) e.preventDefault(); // no emulated mouse events afterwards
+    const id = d.id != null ? d.id : pick(t);
+    if (id != null) tap(id);
+  };
+  stage.addEventListener('touchend', (e) => touchEnd(e, false), { passive: false });
+  stage.addEventListener('touchcancel', (e) => touchEnd(e, true));
+  document.addEventListener('gesturestart', (e) => e.preventDefault());
+  let mdown = null;
   board.addEventListener('pointerdown', (e) => {
-    if (e.button > 0) return;
-    if (e.isPrimary) { ptrs.clear(); pinch = null; pan = null; } // a new first touch: forget any stale ones
-    try { board.setPointerCapture(e.pointerId); } catch (err) {}
-    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (ptrs.size > 1) { down = null; unpress(); return; } // second finger: pinch, not a tap
+    if (e.pointerType === 'touch' || e.button > 0) return;
     const id = pick(e);
-    down = { id, x: e.clientX, y: e.clientY, pid: e.pointerId, t: performance.now() };
+    mdown = { id, x: e.clientX, y: e.clientY };
     if (id != null) L.arrows[id].g?.classList.add('press');
   });
-  board.addEventListener('pointerup', (e) => {
-    endPtr(e);
-    const d = down; down = null; unpress();
-    if (!d || d.panned || d.pid !== e.pointerId || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 22) return;
+  addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'touch' || !mdown) return;
+    const d = mdown; mdown = null; unpress();
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) return;
     const id = d.id != null ? d.id : pick(e);
     if (id != null) tap(id);
-  });
-  board.addEventListener('pointercancel', (e) => {
-    endPtr(e);
-    const d = down; down = null; unpress();
-    if (d && !d.panned && d.id != null && performance.now() - d.t < 450) tap(d.id);
   });
   $('board').addEventListener('keydown', (e) => { const g = e.target.closest('g.arrow'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tap(+g.dataset.id); } });
   $('hint').addEventListener('click', () => {
@@ -616,16 +640,30 @@ g.bad{animation:shake .32s}
   $('restart').addEventListener('click', () => load(S.level));
   $('skip').addEventListener('click', () => { if (S.level < unlocked()) load(S.level + 1); });
 
+  // Settings sheet: music, theme, board size, next level, version.
+  const openSet = () => { hud(); $('scrim').classList.add('on'); $('set').classList.add('on'); setTimeout(() => $('setDone').focus(), 50); };
+  $('gear').addEventListener('click', openSet);
+  $('setDone').addEventListener('click', closeSheet);
+  $('scrim').addEventListener('click', () => { if ($('set').classList.contains('on')) closeSheet(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('set').classList.contains('on')) closeSheet(); });
+  const THEME_BG = { light: '#FAFAF8', dark: '#0E0F12' };
+  const applyTheme = (t) => {
+    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    else { delete document.documentElement.dataset.theme; t = 'auto'; }
+    document.querySelectorAll('meta[name=theme-color]').forEach((m, i) => m.setAttribute('content', t === 'auto' ? Object.values(THEME_BG)[i] : THEME_BG[t]));
+    document.querySelectorAll('#theme button').forEach((b) => { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-checked', String(b.dataset.t === t)); b.setAttribute('role', 'radio'); });
+  };
+  applyTheme(store.get('af-theme') || 'auto');
+  $('theme').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; store.set('af-theme', b.dataset.t); applyTheme(b.dataset.t); });
+
   // Music: on by default; browsers only allow sound after the first tap, so it starts then.
   const musicUI = () => {
-    $('music').classList.toggle('on', Sound.on);
-    $('music').setAttribute('aria-pressed', String(Sound.on));
-    $('musicLbl').textContent = Sound.on ? 'Music on' : 'Music off';
+    $('music').setAttribute('aria-checked', String(musicWanted));
   };
   Sound.on = false;
   let musicWanted = store.get('af-music') !== '0';
   musicUI();
-  $('music').addEventListener('click', () => { musicWanted = !Sound.on; store.set('af-music', musicWanted ? '1' : '0'); Sound.set(musicWanted); musicUI(); });
+  $('music').addEventListener('click', () => { musicWanted = !musicWanted; store.set('af-music', musicWanted ? '1' : '0'); Sound.set(musicWanted); musicUI(); });
   const firstTouch = () => { if (musicWanted && !Sound.on) { Sound.set(true); musicUI(); } removeEventListener('pointerdown', firstTouch, true); };
   addEventListener('pointerdown', firstTouch, true);
   document.addEventListener('visibilitychange', () => { if (document.hidden) Sound.sleep(); else Sound.wake(); });
@@ -637,7 +675,7 @@ g.bad{animation:shake .32s}
   };
   window.claude?.hot?.snapshot(() => S);
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
-  window.__arrowflow = { get L() { return L; }, get S() { return S; }, blocker, build, load, unlocked };
+  window.__arrowflow = { get L() { return L; }, get S() { return S; }, get cell() { return cellPx; }, blocker, build, load, unlocked, setCell };
 }
 </script>
 </body>

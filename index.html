@@ -30,8 +30,8 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12
 .prog{margin-top:16px;display:flex;align-items:center;gap:12px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .bar{flex:1;height:3px;border-radius:9px;background:var(--soft);overflow:hidden}
 .bar div{height:100%;width:0;background:var(--acc);transition:width .4s cubic-bezier(.2,.8,.2,1)}
-.stage{flex:1;min-height:0;position:relative;display:flex;margin:14px 0;touch-action:none}
-svg#board{width:100%;height:100%;display:block;touch-action:none}
+.stage{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;margin:14px 0;touch-action:none}
+svg#board{width:100%;flex:1;min-height:0;display:block;touch-action:none}
 g.go{will-change:opacity}
 svg#board.in{animation:in .45s cubic-bezier(.2,.8,.2,1)}
 .dot{fill:var(--soft)}
@@ -49,6 +49,11 @@ g.bad .ar,g.bad .hd{stroke:var(--bad)}g.bad .hd{fill:var(--bad)}
 g.bad{animation:shake .32s}
 .tip{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;padding:9px 14px;border-radius:999px;white-space:nowrap;box-shadow:var(--shadow);transition:opacity .3s;pointer-events:none}
 .tip.off{opacity:0;pointer-events:none}
+.zoom{display:flex;justify-content:center;gap:10px;margin-top:10px}
+.zoom[hidden]{display:none}
+.zoom button{width:44px;height:36px;border-radius:12px;border:0;background:var(--raise);color:var(--ink);display:grid;place-items:center;box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 16px -10px rgba(0,0,0,.3);cursor:pointer}
+.zoom button:disabled{opacity:.35}
+.zoom svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .dock{display:flex;justify-content:center;gap:22px}
 .dock button.on span{background:var(--acc);color:#fff}
 .dock button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:var(--mute);font:500 11px Inter,sans-serif;cursor:pointer}
@@ -91,6 +96,11 @@ g.bad{animation:shake .32s}
   <div class="prog"><span id="left">0 left</span><div class="bar"><div id="bar"></div></div><span id="moves">0 moves</span></div>
   <div class="stage">
     <svg id="board" role="group" aria-label="Puzzle board"></svg>
+    <div class="zoom" id="zoom" hidden>
+      <button id="zin" aria-label="Zoom in"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button>
+      <button id="zout" aria-label="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>
+      <button id="zfit" aria-label="Show whole board"><svg viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>
+    </div>
     <div class="tip off" id="tip">Tap a line to slide it out the way it points</div>
   </div>
   <nav class="dock" aria-label="Game controls">
@@ -208,8 +218,8 @@ g.bad{animation:shake .32s}
 
   // Difficulty curve over 100 levels. 1-5 warm up; from 6 the grid, density, line length and
   // how tangled the lines are all rise smoothly to level 100.
-  const MAX_LEVEL = 100;
-  const TIERS = [[5, 'Beginner'], [20, 'Challenging'], [40, 'Hard'], [65, 'Expert'], [90, 'Master'], [100, 'Grandmaster']];
+  const MAX_LEVEL = 250;
+  const TIERS = [[5, 'Beginner'], [30, 'Challenging'], [70, 'Hard'], [120, 'Expert'], [180, 'Master'], [250, 'Grandmaster']];
   const tierOf = (n) => TIERS.find(([m]) => n <= m)[1];
   const hintsFor = (n) => (n <= 5 ? Infinity : 3);
   // Difficulty. 1-5 beginner boards. From 6 the board jumps to 10x16 packed with long, winding
@@ -219,10 +229,10 @@ g.bad{animation:shake .32s}
   //   chain: chance a new line starts in another line's way out   t: trickiness 0-1
   const params = (n) => {
     if (n <= 5) { const cols = [5, 6, 6, 7, 7][n - 1]; return { cols, rows: Math.round(cols * 1.45), fill: 0.62 + n * 0.04, minLen: 2, maxLen: [3, 4, 4, 5, 6][n - 1], straight: 0.5, M: 1, chain: 0, K: 2, pick: 0, t: 0 }; }
-    const z = (n - 6) / (MAX_LEVEL - 6);                    // board size
+    const z = (n - 6) / (MAX_LEVEL - 6);                    // board size: 14x22 at level 6 up to 36x58 at 250
     const h = Math.min(1, (n - 5) / 20) ** 0.5;             // trickiness: strong from the start, full by level 25
-    const cols = Math.round(10 + 12 * z ** 0.85);
-    return { cols, rows: Math.round(cols * 1.6), fill: 0.9 + 0.06 * z, minLen: 2, maxLen: 8 + Math.round(22 * z), straight: 0.62, M: 6 + Math.round(8 * h), chain: 0.55 + 0.4 * h, K: 1, pick: 1, t: 0.6 + 0.4 * h };
+    const cols = Math.round(14 + 22 * z ** 0.85);
+    return { cols, rows: Math.round(cols * 1.6), fill: 0.92 + 0.05 * z, minLen: 2, maxLen: 10 + Math.round(30 * z), straight: 0.62, M: Math.max(5, 6 + Math.round(8 * h) - Math.round(6 * z)), chain: 0.55 + 0.4 * h, K: 1, pick: 1, t: 0.6 + 0.4 * h };
   };
 
   // Every level is solvable. The generator keeps a solving order and inserts each new line into it:
@@ -320,16 +330,17 @@ g.bad{animation:shake .32s}
     return { cols: lv.cols, rows: lv.rows, arrows: lv.arrows, score: lv.score };
   };
 
-  const VERSION = 'v1.7';
+  const VERSION = 'v1.8';
   $('ver').textContent = 'ArrowFlow ' + VERSION;
   let L, S, anims = 0;
 
+  let GRID = null, GONE = new Set();
   const blocker = (a) => {
     const [hx, hy] = a.cells[a.cells.length - 1];
     let x = hx + a.dir[0], y = hy + a.dir[1], steps = 0;
     while (x >= 0 && y >= 0 && x < L.cols && y < L.rows) {
-      const hit = L.arrows.find((b) => !S.gone.includes(b.id) && b.cells.some(([cx, cy]) => cx === x && cy === y));
-      if (hit) return { hit, steps };
+      const id = GRID[y * L.cols + x];
+      if (id >= 0 && !GONE.has(id)) return { hit: L.arrows[id], steps };
       x += a.dir[0]; y += a.dir[1]; steps++;
     }
     return { hit: null, steps };
@@ -356,7 +367,7 @@ g.bad{animation:shake .32s}
     const hl = Math.min(CS * 0.36, Math.max(5, Math.min(8, cellPx * 0.36)) / m.a), hw = Math.min(CS * 0.18, Math.max(2.6, Math.min(3.6, cellPx * 0.17)) / m.a);
     if (Math.abs(hl - HL) > 0.01 || Math.abs(hw - HW) > 0.01) {
       HL = hl; HW = hw;
-      for (const a of L.arrows) if (a.head && !S.gone.includes(a.id)) { const [hx, hy] = ctr(a.cells[a.cells.length - 1]); a.head.setAttribute('d', headD(hx, hy, a.dir[0], a.dir[1])); }
+      for (const a of L.arrows) if (a.head && !GONE.has(a.id)) { const [hx, hy] = ctr(a.cells[a.cells.length - 1]); a.head.setAttribute('d', headD(hx, hy, a.dir[0], a.dir[1])); }
     }
   };
   new ResizeObserver(sizeStrokes).observe($('board'));
@@ -367,6 +378,9 @@ g.bad{animation:shake .32s}
     L = build(n);
     S = keep && keep.level === n ? keep : { level: n, gone: [], lives: 3, moves: 0, hints: 0 };
     S.hints = S.hints || 0;
+    GONE = new Set(S.gone);
+    GRID = new Int32Array(L.cols * L.rows).fill(-1);
+    L.arrows.forEach((a) => a.cells.forEach(([x, y]) => (GRID[y * L.cols + x] = a.id)));
     anims = 0;
     closeSheet();
     draw();
@@ -377,11 +391,14 @@ g.bad{animation:shake .32s}
   const draw = () => {
     const svg = $('board');
     svg.innerHTML = '';
-    svg.setAttribute('viewBox', `-6 -6 ${L.cols * CS + 12} ${L.rows * CS + 12}`);
+    BASE = { x: -6, y: -6, w: L.cols * CS + 12, h: L.rows * CS + 12 };
+    Z.k = 1; Z.cx = BASE.x + BASE.w / 2; Z.cy = BASE.y + BASE.h / 2;
+    svg.setAttribute('viewBox', `${BASE.x} ${BASE.y} ${BASE.w} ${BASE.h}`);
+    requestAnimationFrame(zoomSetup);
     requestAnimationFrame(sizeStrokes);
     if (L.cols <= 12) for (let y = 0; y < L.rows; y++) for (let x = 0; x < L.cols; x++) el('circle', { class: 'dot', cx: (x + 0.5) * CS, cy: (y + 0.5) * CS, r: 1.6 }, svg);
     for (const a of L.arrows) {
-      if (S.gone.includes(a.id)) continue;
+      if (GONE.has(a.id)) continue;
       const way = ['right', 'left', 'down', 'up'][DIRS.findIndex(([dx, dy]) => dx === a.dir[0] && dy === a.dir[1])];
       const g = el('g', { class: 'arrow', tabindex: 0, role: 'button', 'data-id': a.id, 'aria-label': `Line ${a.id + 1}, points ${way}` }, svg);
       const pts = a.cells.map(ctr);
@@ -445,7 +462,7 @@ g.bad{animation:shake .32s}
   const tap = (id) => {
     if (S.lives <= 0 || S.gone.length === L.arrows.length) return;
     const a = L.arrows[id];
-    if (!a || S.gone.includes(id)) return;
+    if (!a || GONE.has(id)) return;
     document.querySelectorAll('g.hint').forEach((g) => g.classList.remove('hint'));
     if (!$('tip').classList.contains('off')) { $('tip').classList.add('off'); store.set('af-tipped', '1'); }
     S.moves++;
@@ -464,7 +481,7 @@ g.bad{animation:shake .32s}
     }
     anims++;
     buzz(12); Sound.fx('move', S.gone.length);
-    S.gone.push(id);
+    S.gone.push(id); GONE.add(id);
     hud();
     const lv = L;
     slideOut(a, steps, () => {
@@ -477,7 +494,7 @@ g.bad{animation:shake .32s}
         buzz([15, 60, 15]); Sound.fx('clear');
         const best = Math.max(+(store.get('af-best') || 0), S.level);
         store.set('af-best', String(best));
-        if (S.level >= MAX_LEVEL) { sheet({ title: 'All 100 levels cleared', text: 'You finished ArrowFlow. Replay any level to chase three stars.', stars: S.lives, stats: [[L.arrows.length, 'lines'], [S.moves, 'moves'], [MAX_LEVEL, 'best level']], btn: 'Play level 100 again', fn: () => load(MAX_LEVEL) }); hud(); return; }
+        if (S.level >= MAX_LEVEL) { sheet({ title: `All ${MAX_LEVEL} levels cleared`, text: 'You finished ArrowFlow. Replay any level to chase three stars.', stars: S.lives, stats: [[L.arrows.length, 'lines'], [S.moves, 'moves'], [MAX_LEVEL, 'best level']], btn: `Play level ${MAX_LEVEL} again`, fn: () => load(MAX_LEVEL) }); hud(); return; }
         hud();
         sheet({ title: `Level ${S.level} cleared`, text: S.lives === 3 ? 'Flawless. Not a single wrong tap.' : `Cleared with ${S.lives} ${S.lives === 1 ? 'life' : 'lives'} to spare.`, stars: S.lives, stats: [[L.arrows.length, 'lines'], [S.moves, 'moves'], [best, 'best level']], btn: 'Next level', fn: () => load(S.level + 1), ghost: true });
       }
@@ -494,7 +511,7 @@ g.bad{animation:shake .32s}
     const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
     let best = null, bd = CS * 0.55;
     for (const a of L.arrows) {
-      if (S.gone.includes(a.id)) continue;
+      if (GONE.has(a.id)) continue;
       const pts = a.cells.map(ctr);
       for (let i = 0; i < pts.length; i++) {
         const [x1, y1] = pts[i], [x2, y2] = pts[Math.min(i + 1, pts.length - 1)];
@@ -506,28 +523,95 @@ g.bad{animation:shake .32s}
     }
     return best;
   };
+  // ---- Zoom and pan (pinch, drag when zoomed in, mouse wheel, or the +/− buttons)
+  let BASE = { x: 0, y: 0, w: 1, h: 1 }, fitCell = 40;
+  const Z = { k: 1, cx: 0, cy: 0, max: 1 };
+  const applyView = () => {
+    Z.k = Math.max(1, Math.min(Z.max, Z.k));
+    const w = BASE.w / Z.k, h = BASE.h / Z.k;
+    const r = board.getBoundingClientRect(), aspect = r.width / r.height || 1;
+    // visible area in board units (the svg keeps aspect, so one side shows a bit more)
+    const vw = Math.max(w, h * aspect), vh = Math.max(h, w / aspect);
+    Z.cx = Z.k === 1 ? BASE.x + BASE.w / 2 : Math.max(BASE.x + Math.min(vw, BASE.w) / 2, Math.min(BASE.x + BASE.w - Math.min(vw, BASE.w) / 2, Z.cx));
+    Z.cy = Z.k === 1 ? BASE.y + BASE.h / 2 : Math.max(BASE.y + Math.min(vh, BASE.h) / 2, Math.min(BASE.y + BASE.h - Math.min(vh, BASE.h) / 2, Z.cy));
+    board.setAttribute('viewBox', `${Z.cx - w / 2} ${Z.cy - h / 2} ${w} ${h}`);
+    sizeStrokes();
+    $('zin').disabled = Z.k >= Z.max - 0.01; $('zout').disabled = $('zfit').disabled = Z.k <= 1.01;
+  };
+  const toUser = (sx, sy) => { const m = board.getScreenCTM(); return m ? new DOMPoint(sx, sy).matrixTransform(m.inverse()) : { x: Z.cx, y: Z.cy }; };
+  const zoomAt = (f, sx, sy) => {
+    const p = toUser(sx, sy), nk = Math.max(1, Math.min(Z.max, Z.k * f));
+    Z.cx = p.x + (Z.cx - p.x) * Z.k / nk; Z.cy = p.y + (Z.cy - p.y) * Z.k / nk; Z.k = nk; applyView();
+  };
+  const zoomSetup = () => {
+    const m = board.getScreenCTM();
+    fitCell = m ? CS * m.a * Z.k : 40;
+    Z.max = Math.max(1, 44 / fitCell);           // zoom in until a cell is about 44 px
+    $('zoom').hidden = Z.max < 1.3;
+    applyView();
+  };
+  new ResizeObserver(() => L && zoomSetup()).observe(board);
+  const centerOn = (a) => {
+    if (Z.k <= 1) return;
+    const pts = a.cells.map(ctr);
+    Z.cx = pts.reduce((s, p) => s + p[0], 0) / pts.length; Z.cy = pts.reduce((s, p) => s + p[1], 0) / pts.length; applyView();
+  };
+  const ptrs = new Map();
+  let pinch = null, pan = null;
+  board.addEventListener('pointermove', (e) => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size >= 2) {
+      const [p1, p2] = [...ptrs.values()], d = Math.hypot(p1.x - p2.x, p1.y - p2.y), mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+      if (pinch) {
+        const m = board.getScreenCTM();
+        if (m) { Z.cx -= (mx - pinch.mx) / m.a; Z.cy -= (my - pinch.my) / m.a; }
+        zoomAt(d / pinch.d, mx, my);
+      }
+      pinch = { d, mx, my };
+      return;
+    }
+    if (Z.k > 1 && down && (pan || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10)) {
+      const m = board.getScreenCTM();
+      if (!pan) { pan = { x: e.clientX, y: e.clientY }; unpress(); down.panned = true; }
+      if (m) { Z.cx -= (e.clientX - pan.x) / m.a; Z.cy -= (e.clientY - pan.y) / m.a; applyView(); }
+      pan = { x: e.clientX, y: e.clientY };
+    }
+  });
+  const endPtr = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) pan = null; };
+  board.addEventListener('wheel', (e) => { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002)), e.clientX, e.clientY); }, { passive: false });
+  $('zin').addEventListener('click', () => { const r = board.getBoundingClientRect(); zoomAt(1.6, r.left + r.width / 2, r.top + r.height / 2); });
+  $('zout').addEventListener('click', () => { const r = board.getBoundingClientRect(); zoomAt(1 / 1.6, r.left + r.width / 2, r.top + r.height / 2); });
+  $('zfit').addEventListener('click', () => { Z.k = 1; applyView(); });
+
   const unpress = () => document.querySelectorAll('g.press').forEach((g) => g.classList.remove('press'));
   board.addEventListener('pointerdown', (e) => {
     if (e.button > 0) return;
+    if (e.isPrimary) { ptrs.clear(); pinch = null; pan = null; } // a new first touch: forget any stale ones
+    try { board.setPointerCapture(e.pointerId); } catch (err) {}
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size > 1) { down = null; unpress(); return; } // second finger: pinch, not a tap
     const id = pick(e);
     down = { id, x: e.clientX, y: e.clientY, pid: e.pointerId, t: performance.now() };
     if (id != null) L.arrows[id].g?.classList.add('press');
   });
   board.addEventListener('pointerup', (e) => {
+    endPtr(e);
     const d = down; down = null; unpress();
-    if (!d || d.pid !== e.pointerId || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 22) return;
+    if (!d || d.panned || d.pid !== e.pointerId || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 22) return;
     const id = d.id != null ? d.id : pick(e);
     if (id != null) tap(id);
   });
-  board.addEventListener('pointercancel', () => {
+  board.addEventListener('pointercancel', (e) => {
+    endPtr(e);
     const d = down; down = null; unpress();
-    if (d && d.id != null && performance.now() - d.t < 450) tap(d.id);
+    if (d && !d.panned && d.id != null && performance.now() - d.t < 450) tap(d.id);
   });
   $('board').addEventListener('keydown', (e) => { const g = e.target.closest('g.arrow'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tap(+g.dataset.id); } });
   $('hint').addEventListener('click', () => {
     if (S.hints >= hintsFor(S.level)) return;
-    const a = L.arrows.find((b) => !S.gone.includes(b.id) && !blocker(b).hit);
-    if (a) { S.hints++; hud(); a.g.classList.remove('hint'); void a.g.getBBox(); a.g.classList.add('hint'); setTimeout(() => a.g?.classList.remove('hint'), 2000); }
+    const a = L.arrows.find((b) => !GONE.has(b.id) && !blocker(b).hit);
+    if (a) { S.hints++; hud(); centerOn(a); a.g.classList.remove('hint'); void a.g.getBBox(); a.g.classList.add('hint'); setTimeout(() => a.g?.classList.remove('hint'), 2000); }
   });
   $('restart').addEventListener('click', () => load(S.level));
   $('skip').addEventListener('click', () => { if (S.level < unlocked()) load(S.level + 1); });

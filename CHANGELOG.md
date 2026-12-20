@@ -2,6 +2,20 @@
 
 Every change gets a version number. The game shows the current one at the bottom of the screen, and each version has a git tag.
 
+## v1.8 (2026-12-20): 250 levels, much bigger boards, zoom
+- 250 levels. Tiers: Beginner (1–5), Challenging (6–30), Hard (31–70), Expert (71–120), Master (121–180), Grandmaster (181–250).
+- Boards and line counts rise sharply from level 6:
+  - level 6: 14×22, about 56 lines (was 10×16, about 28);
+  - level 100: 24×38, about 98 lines;
+  - level 250: 36×58, about 207 lines, 97% full.
+- Clearing takes about 20–55 rounds of moves after the beginner levels. Every level can be solved, and each builds in under 50 ms.
+- Zoom and pan for big boards:
+  - pinch with two fingers, drag with one finger when zoomed in, or use the mouse wheel;
+  - +, − and whole-board buttons sit under the board, shown only when a board needs them;
+  - you can zoom in until a grid square is about 44 px.
+- A hint scrolls the zoomed view to the line it points out.
+- Faster checks for blocked lines and hints, so boards with hundreds of lines stay smooth.
+
 ## v1.7 (2026-12-20): thin lines, dense challenge boards
 - Thin lines (1.2–1.8 px on screen) with small solid arrowheads, on every board size. The dot grid is hidden on big boards.
 - Levels 1–5 are Beginner: small boards, mostly free lines.

@@ -2,6 +2,11 @@
 
 Every change gets a version number. The game shows the current one in Settings, and each version has a git tag.
 
+## v1.12 (2026-12-21): app icon
+- New app icon: a dark tile with the dot grid, one winding green line and two white lines, each ending in an arrowhead.
+- Used for the browser tab, "Add to Home Screen" on iPhone (`apple-touch-icon`, 180 px), and Android and desktop installs (`manifest.webmanifest`, 192 px and 512 px). Opened from the home screen, the game runs full screen with no browser bar.
+- Source: `icons/icon.svg`. PNG sizes are in `icons/`, including a 1024 px version for an App Store listing.
+
 ## v1.11 (2026-12-21): much harder from level 20, dot grid on every board
 - Dot grid on every board, in all sizes. Dots mark empty squares, and a line's squares show dots once it's cleared, so you can see each line's way out.
 - Decoys: the generator keeps open corridors in front of many blocked lines, so they look free but a line further down blocks them. You now have to follow each arrow's whole path instead of glancing at the square in front of it.

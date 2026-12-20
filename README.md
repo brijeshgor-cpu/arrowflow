@@ -16,7 +16,8 @@ See [CHANGELOG.md](CHANGELOG.md). The current version shows at the bottom of the
 
 ## Features
 
-- Generated levels that get bigger and denser, up to a 9×12 grid
+- 100 levels in six tiers (Warm-up, Easy, Medium, Hard, Expert, Master); grids grow from 5×7 to 10×15 with longer chains of blockers
+- 3 lives per level; unlimited hints in the warm-up, then 3 per level
 - Every level can be solved: a line is only added if its way out is clear of the lines placed before it
 - Full-screen, minimal design: slim header with level and lives, progress bar and move counter, icon dock (Restart, Hint, Skip)
 - Level-cleared and out-of-lives sheets with a 3-star rating (one per life left), moves and best level

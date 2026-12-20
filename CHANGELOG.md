@@ -2,6 +2,14 @@
 
 Every change gets a version number. The game shows the current one at the bottom of the screen, and each version has a git tag.
 
+## v1.4 (2026-12-20): 100 levels, harder curve, smoother taps
+- 100 levels in six tiers, shown above the level number: Warm-up (1–5), Easy (6–20), Medium (21–40), Hard (41–65), Expert (66–90), Master (91–100).
+- Difficulty rises steadily after the warm-up: the grid grows from 5×7 to 10×15, the board gets fuller, and new lines are placed in the way of free ones, which builds longer chains of blockers. Clearing the board takes 2–3 rounds of moves early on and 8–10 by level 100. Every level can still be solved.
+- 3 lives on every level. Hints are unlimited in the warm-up, then 3 per level.
+- Next only moves to levels you've already unlocked. Clearing level 100 shows a finish screen.
+- Smoother taps: the board can no longer scroll, so iPhone Safari stops cancelling taps that move slightly. Taps allow up to 22 px of drift, and a tap Safari still cancels is counted if it was short.
+- Smoother slide: lines start moving at once and glide to a stop, and long slides are shorter.
+
 ## v1.3 (2026-12-20): version at the bottom
 - The version number moved from the header to a small line under the controls.
 

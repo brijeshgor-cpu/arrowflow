@@ -30,8 +30,9 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12
 .prog{margin-top:16px;display:flex;align-items:center;gap:12px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .bar{flex:1;height:3px;border-radius:9px;background:var(--soft);overflow:hidden}
 .bar div{height:100%;width:0;background:var(--acc);transition:width .4s cubic-bezier(.2,.8,.2,1)}
-.stage{flex:1;min-height:0;position:relative;display:flex;margin:14px 0}
-svg#board{width:100%;height:100%;display:block;touch-action:manipulation}
+.stage{flex:1;min-height:0;position:relative;display:flex;margin:14px 0;touch-action:none}
+svg#board{width:100%;height:100%;display:block;touch-action:none}
+g.go{will-change:opacity}
 svg#board.in{animation:in .45s cubic-bezier(.2,.8,.2,1)}
 .dot{fill:var(--soft)}
 .ar,.hd{stroke:var(--ink);fill:none;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .15s}
@@ -45,13 +46,15 @@ g.press .ar,g.press .hd{stroke:var(--acc);stroke-width:5.5}
 .ver{margin:12px 0 0;text-align:center;font:500 11px Inter,sans-serif;color:var(--mute);letter-spacing:.02em;font-variant-numeric:tabular-nums}
 g.bad .ar,g.bad .hd{stroke:var(--bad)}
 g.bad{animation:shake .32s}
-.tip{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;padding:9px 14px;border-radius:999px;white-space:nowrap;box-shadow:var(--shadow);transition:opacity .3s}
+.tip{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;padding:9px 14px;border-radius:999px;white-space:nowrap;box-shadow:var(--shadow);transition:opacity .3s;pointer-events:none}
 .tip.off{opacity:0;pointer-events:none}
 .dock{display:flex;justify-content:center;gap:28px}
 .dock button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:var(--mute);font:500 11px Inter,sans-serif;cursor:pointer}
 .dock button span{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--raise);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 18px -10px rgba(0,0,0,.25);transition:transform .12s}
 .dock button.main span{background:var(--ink);color:var(--bg)}
 .dock button:active span{transform:scale(.92)}
+.dock button:disabled{opacity:.35;cursor:default}
+.dock button:disabled span{transform:none}
 .dock button:focus-visible span,.sheet button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .dock svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .scrim{position:fixed;inset:0;background:rgba(10,11,14,.28);opacity:0;pointer-events:none;transition:opacity .3s}
@@ -80,7 +83,7 @@ g.bad{animation:shake .32s}
 <div class="app">
   <header>
     <div class="logo"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 17V9a4 4 0 0 1 4-4h8M13 2l3 3-3 3" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>ArrowFlow</div>
-    <div class="lvl"><small>Level</small><b id="lvl">1</b></div>
+    <div class="lvl"><small id="tier">Warm-up</small><b id="lvl">1</b></div>
     <div class="lives" id="lives" role="img" aria-label="3 lives left"><i></i><i></i><i></i></div>
   </header>
   <div class="prog"><span id="left">0 left</span><div class="bar"><div id="bar"></div></div><span id="moves">0 moves</span></div>
@@ -90,8 +93,8 @@ g.bad{animation:shake .32s}
   </div>
   <nav class="dock" aria-label="Game controls">
     <button id="restart" aria-label="Restart level"><span><svg viewBox="0 0 20 20"><path d="M3.5 10a6.5 6.5 0 1 0 2-4.7M3.5 2.5v3.5H7"/></svg></span>Restart</button>
-    <button id="hint" class="main" aria-label="Show a hint"><span><svg viewBox="0 0 20 20"><path d="M10 2.5a5 5 0 0 0-2.8 9.1V14h5.6v-2.4A5 5 0 0 0 10 2.5zM8 17h4"/></svg></span>Hint</button>
-    <button id="skip" aria-label="Skip to next level"><span><svg viewBox="0 0 20 20"><path d="M5 4l6 6-6 6M14 4v12"/></svg></span>Skip</button>
+    <button id="hint" class="main" aria-label="Show a hint"><span><svg viewBox="0 0 20 20"><path d="M10 2.5a5 5 0 0 0-2.8 9.1V14h5.6v-2.4A5 5 0 0 0 10 2.5zM8 17h4"/></svg></span><em id="hintLbl" style="font-style:normal">Hint</em></button>
+    <button id="skip" aria-label="Next level"><span><svg viewBox="0 0 20 20"><path d="M5 4l6 6-6 6M14 4v12"/></svg></span>Next</button>
   </nav>
   <p class="ver" id="ver"></p>
 </div>
@@ -117,20 +120,44 @@ g.bad{animation:shake .32s}
 
   const rng = (seed) => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
+  // Difficulty curve over 100 levels. 1-5 warm up; from 6 the grid, density, line length and
+  // how tangled the lines are all rise smoothly to level 100.
+  const MAX_LEVEL = 100;
+  const TIERS = [[5, 'Warm-up'], [20, 'Easy'], [40, 'Medium'], [65, 'Hard'], [90, 'Expert'], [100, 'Master']];
+  const tierOf = (n) => TIERS.find(([m]) => n <= m)[1];
+  const hintsFor = (n) => (n <= 5 ? Infinity : 3);
+  const params = (n) => {
+    if (n <= 5) { const cols = n < 3 ? 5 : 6; return { cols, rows: Math.round(cols * 1.4), fill: 0.55 + n * 0.03, minLen: 2, maxLen: n < 4 ? 3 : 4, pick: 0, K: 4, chain: 0 }; }
+    const t = (n - 6) / (MAX_LEVEL - 6);
+    const cols = Math.round(6 + 4 * t);
+    return { cols, rows: Math.round(cols * 1.45), fill: 0.72 + 0.2 * t, minLen: 2 + Math.round(t), maxLen: 4 + Math.round(4 * t), pick: t, K: 4 + Math.round(8 * t), chain: 0.2 + 0.7 * t };
+  };
+
   // Every level is solvable: each new line's way out must be clear of every line placed before it.
-  const build = (n) => {
-    const rand = rng(n * 7919 + 13);
-    const cols = Math.min(5 + n, 9), rows = Math.round(cols * 1.35);
-    const maxLen = Math.min(3 + n, 10), target = Math.min(0.72 + n * 0.02, 0.88);
+  const genOne = (rand, P) => {
+    const { cols, rows, fill, minLen, maxLen } = P;
     const occ = new Array(cols * rows).fill(-1), arrows = [];
     let filled = 0;
     const inside = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows;
-    for (let tries = 0; tries < 6000 && filled < target * cols * rows; tries++) {
+    for (let tries = 0; tries < 5000 && filled < fill * cols * rows; tries++) {
       const free = [];
       occ.forEach((v, i) => v < 0 && free.push(i));
-      const s = free[Math.floor(rand() * free.length)];
+      if (!free.length) break;
+      // Harder levels start new lines in the escape path of an earlier line, building chains of blockers.
+      let pool = free;
+      if (arrows.length && rand() < P.chain) {
+        const ray = [];
+        for (const a of arrows) {
+          const [hx, hy] = a.cells[a.cells.length - 1], cand = [];
+          let x = hx + a.dir[0], y = hy + a.dir[1], open = true;
+          while (inside(x, y)) { if (occ[y * cols + x] >= 0) { open = false; break; } cand.push(y * cols + x); x += a.dir[0]; y += a.dir[1]; }
+          if (open) ray.push(...cand); // only lines that can still move freely
+        }
+        if (ray.length) pool = ray;
+      }
+      const s = pool[Math.floor(rand() * pool.length)];
       const cells = [[s % cols, Math.floor(s / cols)]], seen = new Set([s]);
-      const len = 2 + Math.floor(rand() * (maxLen - 1));
+      const len = minLen + Math.floor(rand() * (maxLen - minLen + 1));
       while (cells.length < len) {
         const [x, y] = cells[cells.length - 1];
         const opts = DIRS.map(([dx, dy]) => [x + dx, y + dy]).filter(([a, b]) => inside(a, b) && occ[b * cols + a] < 0 && !seen.has(b * cols + a));
@@ -149,10 +176,33 @@ g.bad{animation:shake .32s}
       arrows.push({ id, cells, dir });
       filled += cells.length;
     }
-    return { cols, rows, arrows };
+    return { cols, rows, arrows, occ };
+  };
+  // How hard a board is: how few lines can move at the start, and how many rounds it takes
+  // to clear it if you remove every free line each round (the longest chain of blockers).
+  const rate = (lv) => {
+    const { cols, rows, arrows, occ } = lv, left = new Set(arrows.map((a) => a.id)), o = occ.slice();
+    const isFree = (a) => { const [hx, hy] = a.cells[a.cells.length - 1]; let x = hx + a.dir[0], y = hy + a.dir[1]; while (x >= 0 && y >= 0 && x < cols && y < rows) { if (o[y * cols + x] >= 0) return false; x += a.dir[0]; y += a.dir[1]; } return true; };
+    let depth = 0, free0 = 0;
+    while (left.size) {
+      const fr = arrows.filter((a) => left.has(a.id) && isFree(a));
+      if (!depth) free0 = fr.length;
+      if (!fr.length) break;
+      fr.forEach((a) => { left.delete(a.id); a.cells.forEach(([x, y]) => (o[y * cols + x] = -1)); });
+      depth++;
+    }
+    return depth + 6 * (1 - free0 / arrows.length);
+  };
+  const build = (n) => {
+    const P = params(n);
+    const cands = [];
+    for (let k = 0; k < P.K; k++) { const lv = genOne(rng(n * 7919 + 13 + k * 104729), P); lv.score = rate(lv); cands.push(lv); }
+    cands.sort((a, b) => a.score - b.score);
+    const lv = cands[Math.round(P.pick * (cands.length - 1))];
+    return { cols: lv.cols, rows: lv.rows, arrows: lv.arrows, score: lv.score };
   };
 
-  const VERSION = 'v1.3';
+  const VERSION = 'v1.4';
   $('ver').textContent = 'ArrowFlow ' + VERSION;
   let L, S, anims = 0;
 
@@ -179,9 +229,12 @@ g.bad{animation:shake .32s}
     return 'M' + [...pts.slice(0, -1), end].map((p) => p.join(',')).join('L');
   };
 
+  const unlocked = () => Math.min(MAX_LEVEL, Math.max(+(store.get('af-unlocked') || 0), +(store.get('arrowflow-level') || 0), +(store.get('unwind-level') || 0), 1));
   const load = (n, keep) => {
+    n = Math.max(1, Math.min(MAX_LEVEL, n | 0));
     L = build(n);
-    S = keep && keep.level === n ? keep : { level: n, gone: [], lives: 3, moves: 0 };
+    S = keep && keep.level === n ? keep : { level: n, gone: [], lives: 3, moves: 0, hints: 0 };
+    S.hints = S.hints || 0;
     anims = 0;
     closeSheet();
     draw();
@@ -211,6 +264,12 @@ g.bad{animation:shake .32s}
   const hud = () => {
     const total = L.arrows.length, left = total - S.gone.length;
     $('lvl').textContent = S.level;
+    $('tier').textContent = tierOf(S.level);
+    const hl = hintsFor(S.level) - S.hints;
+    $('hintLbl').textContent = hl === Infinity ? 'Hint' : `Hint · ${hl}`;
+    $('hint').disabled = hl <= 0;
+    $('hint').setAttribute('aria-label', hl === Infinity ? 'Show a hint' : `Show a hint, ${hl} left`);
+    $('skip').disabled = S.level >= unlocked() || S.level >= MAX_LEVEL;
     $('bar').style.width = (100 * S.gone.length / total) + '%';
     $('left').textContent = `${left} left`;
     $('moves').textContent = `${S.moves} move${S.moves === 1 ? '' : 's'}`;
@@ -241,12 +300,12 @@ g.bad{animation:shake .32s}
     const len = (a.cells.length - 1) * CS;
     a.line.setAttribute('d', 'M' + [...pts, far].map((p) => p.join(',')).join('L'));
     a.line.setAttribute('stroke-dasharray', `${len} 99999`);
-    const t0 = performance.now(), dur = 240 + extra * 0.8;
+    const t0 = performance.now(), dur = Math.min(620, 220 + extra * 0.42);
     const tick = (now) => {
-      const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2, off = e * extra;
+      const k = Math.min(1, (now - t0) / dur), e = 1 - (1 - k) ** 3, off = e * extra;
       a.line.setAttribute('stroke-dashoffset', -off);
       a.head.setAttribute('d', headD(hx + a.dir[0] * off, hy + a.dir[1] * off, a.dir[0], a.dir[1]));
-      a.g.style.opacity = 1 - Math.max(0, (k - 0.55) / 0.45);
+      a.g.style.opacity = 1 - Math.max(0, (k - 0.45) / 0.55);
       k < 1 ? requestAnimationFrame(tick) : done();
     };
     requestAnimationFrame(tick);
@@ -281,10 +340,14 @@ g.bad{animation:shake .32s}
       a.g.remove(); anims--;
       if (L !== lv) return;
       if (S.gone.length === L.arrows.length && anims === 0) {
-        store.set('arrowflow-level', String(S.level + 1));
+        const nxt = Math.min(MAX_LEVEL, S.level + 1);
+        store.set('arrowflow-level', String(nxt));
+        store.set('af-unlocked', String(Math.max(unlocked(), nxt)));
         buzz([15, 60, 15]);
         const best = Math.max(+(store.get('af-best') || 0), S.level);
         store.set('af-best', String(best));
+        if (S.level >= MAX_LEVEL) { sheet({ title: 'All 100 levels cleared', text: 'You finished ArrowFlow. Replay any level to chase three stars.', stars: S.lives, stats: [[L.arrows.length, 'lines'], [S.moves, 'moves'], [MAX_LEVEL, 'best level']], btn: 'Play level 100 again', fn: () => load(MAX_LEVEL) }); hud(); return; }
+        hud();
         sheet({ title: `Level ${S.level} cleared`, text: S.lives === 3 ? 'Flawless. Not a single wrong tap.' : `Cleared with ${S.lives} ${S.lives === 1 ? 'life' : 'lives'} to spare.`, stars: S.lives, stats: [[L.arrows.length, 'lines'], [S.moves, 'moves'], [best, 'best level']], btn: 'Next level', fn: () => load(S.level + 1), ghost: true });
       }
     });
@@ -318,32 +381,36 @@ g.bad{animation:shake .32s}
   board.addEventListener('pointerdown', (e) => {
     if (e.button > 0) return;
     const id = pick(e);
-    down = { id, x: e.clientX, y: e.clientY, pid: e.pointerId };
+    down = { id, x: e.clientX, y: e.clientY, pid: e.pointerId, t: performance.now() };
     if (id != null) L.arrows[id].g?.classList.add('press');
   });
   board.addEventListener('pointerup', (e) => {
     const d = down; down = null; unpress();
-    if (!d || d.pid !== e.pointerId || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 14) return;
+    if (!d || d.pid !== e.pointerId || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 22) return;
     const id = d.id != null ? d.id : pick(e);
     if (id != null) tap(id);
   });
-  board.addEventListener('pointercancel', () => { down = null; unpress(); });
+  board.addEventListener('pointercancel', () => {
+    const d = down; down = null; unpress();
+    if (d && d.id != null && performance.now() - d.t < 450) tap(d.id);
+  });
   $('board').addEventListener('keydown', (e) => { const g = e.target.closest('g.arrow'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tap(+g.dataset.id); } });
   $('hint').addEventListener('click', () => {
+    if (S.hints >= hintsFor(S.level)) return;
     const a = L.arrows.find((b) => !S.gone.includes(b.id) && !blocker(b).hit);
-    if (a) { a.g.classList.remove('hint'); void a.g.getBBox(); a.g.classList.add('hint'); setTimeout(() => a.g?.classList.remove('hint'), 2000); }
+    if (a) { S.hints++; hud(); a.g.classList.remove('hint'); void a.g.getBBox(); a.g.classList.add('hint'); setTimeout(() => a.g?.classList.remove('hint'), 2000); }
   });
   $('restart').addEventListener('click', () => load(S.level));
-  $('skip').addEventListener('click', () => load(S.level + 1));
+  $('skip').addEventListener('click', () => { if (S.level < unlocked()) load(S.level + 1); });
 
   const start = (d) => {
-    const lv = +(store.get('arrowflow-level') || store.get('unwind-level')) || 1;
-    if (d && d.level) load(d.level, { level: d.level, gone: d.gone || [], lives: d.lives ?? 3, moves: d.moves || 0 });
+    const lv = Math.min(MAX_LEVEL, +(store.get('arrowflow-level') || store.get('unwind-level')) || 1);
+    if (d && d.level) load(d.level, { level: d.level, gone: d.gone || [], lives: d.lives ?? 3, moves: d.moves || 0, hints: d.hints || 0 });
     else load(lv);
   };
   window.claude?.hot?.snapshot(() => S);
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
-  window.__arrowflow = { get L() { return L; }, get S() { return S; }, blocker };
+  window.__arrowflow = { get L() { return L; }, get S() { return S; }, blocker, build, load, unlocked };
 }
 </script>
 </body>

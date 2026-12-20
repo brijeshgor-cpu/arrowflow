@@ -129,6 +129,7 @@ g.bad{animation:shake .32s}
   <button class="wide" id="skip">Next level</button>
   <button class="ghost" id="setDone">Done</button>
   <p class="ver" id="ver"></p>
+  <p class="ver" id="off" style="margin-top:2px"></p>
 </div>
 <script>
 {
@@ -345,7 +346,7 @@ g.bad{animation:shake .32s}
     return { cols: lv.cols, rows: lv.rows, arrows: lv.arrows, score: lv.score };
   };
 
-  const VERSION = 'v1.13';
+  const VERSION = 'v1.14';
   // Try any level with ?level=N (a test run: clearing it doesn't change your saved progress).
   let TRIAL = Math.min(MAX_LEVEL, Math.max(0, +new URLSearchParams(location.search).get('level') | 0));
   $('ver').textContent = 'ArrowFlow ' + VERSION;
@@ -718,6 +719,12 @@ g.bad{animation:shake .32s}
   };
   window.claude?.hot?.snapshot(() => S);
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
+  // Offline: a service worker keeps a copy of the game, so it plays with no connection once loaded.
+  const offUI = (t) => { $('off').textContent = t; };
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    offUI('Getting ready to play offline…');
+    navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => offUI('Ready to play offline')).catch(() => offUI(''));
+  } else offUI('');
   window.__arrowflow = { get L() { return L; }, get S() { return S; }, get cell() { return cellPx; }, blocker, build, load, unlocked, setCell };
 }
 </script>

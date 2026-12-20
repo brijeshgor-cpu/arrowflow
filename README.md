@@ -32,4 +32,5 @@ See [CHANGELOG.md](CHANGELOG.md). The current version shows in Settings.
 - Lines slide out along their own path when cleared
 - Relaxing ambient music generated live in the browser (no audio files), soft sound effects, Music on/off in Settings
 - Auto, Light or Dark theme in Settings, keyboard play (Tab to a line, Enter to move it), reduced-motion support
+- Plays offline after the first visit (service worker in `sw.js`)
 - Saves automatically: the level you reached and the level in progress (lines cleared, lives, hints), so you can close it and continue later on that device

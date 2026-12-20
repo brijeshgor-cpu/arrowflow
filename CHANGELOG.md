@@ -2,6 +2,12 @@
 
 Every change gets a version number. The game shows the current one in Settings, and each version has a git tag.
 
+## v1.14 (2026-12-21): play offline
+- A service worker (`sw.js`) keeps a copy of the game, its icons and fonts on the device after the first visit. It then plays with no connection: in the browser, from the home-screen app, or in airplane mode.
+- Online, the page still checks for a new version first (waiting at most 4 seconds), so updates arrive as before.
+- Settings shows "Ready to play offline" once the copy is saved.
+- Saved progress was already on the device, so it works offline too.
+
 ## v1.13 (2026-12-21): save and continue
 - The level in progress saves itself after every move: lines cleared, lives, moves and hints used.
 - Close the app or reload and you continue exactly where you left off, with a "Welcome back: level N, X of Y lines cleared" note.

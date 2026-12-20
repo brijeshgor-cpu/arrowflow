@@ -2,6 +2,18 @@
 
 Every change gets a version number. The game shows the current one at the bottom of the screen, and each version has a git tag.
 
+## v1.6 (2026-12-20): much harder sooner, relaxing music
+- Difficulty split in two:
+  - Puzzle trickiness ramps quickly after the warm-up: about half strength by level 12 and full by level 30.
+  - Board size and line count keep growing to level 100.
+- Level 12 now has about 24 lines on 7×10, about 2 free at the start and about 12 rounds to clear. It was about 18 lines, 7 free and 5 rounds.
+- Level 100: about 46 lines on 12×17, 95% full.
+- Original ambient music, generated live in the browser with no audio files:
+  - slow soft-pad chords and a quiet bass;
+  - wandering bell notes, with echo and reverb.
+- Soft sounds for moving a line, a blocked line and clearing a level.
+- Music button in the dock. It's on by default and starts on your first tap, because browsers block sound until you interact. Your choice is remembered, and the music pauses when the app is in the background.
+
 ## v1.5 (2026-12-20): more arrows, bigger boards, real puzzles
 - Harder now means more lines on a bigger board: about 10 lines on a 5×7 grid at level 1, rising to about 44 on 12×17 at level 100. Boards go from about 70% full to about 93% full.
 - New level generator. It keeps a solving order and inserts each new line after every line in its way out, and before every line it blocks. Lines can now depend on each other in both directions, so boards are tangled but always solvable.

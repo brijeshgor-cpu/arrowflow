@@ -23,5 +23,6 @@ See [CHANGELOG.md](CHANGELOG.md). The current version shows at the bottom of the
 - Level-cleared and out-of-lives sheets with a 3-star rating (one per life left), moves and best level
 - One-time tip on the first level; light vibration on Android for moves and mistakes
 - Lines slide out along their own path when cleared
+- Relaxing ambient music generated live in the browser (no audio files), soft sound effects, Music on/off in the dock
 - Light and dark mode, keyboard play (Tab to a line, Enter to move it), reduced-motion support
 - Remembers the level you reached on that device

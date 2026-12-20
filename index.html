@@ -48,7 +48,8 @@ g.bad .ar,g.bad .hd{stroke:var(--bad)}
 g.bad{animation:shake .32s}
 .tip{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;padding:9px 14px;border-radius:999px;white-space:nowrap;box-shadow:var(--shadow);transition:opacity .3s;pointer-events:none}
 .tip.off{opacity:0;pointer-events:none}
-.dock{display:flex;justify-content:center;gap:28px}
+.dock{display:flex;justify-content:center;gap:22px}
+.dock button.on span{background:var(--acc);color:#fff}
 .dock button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:var(--mute);font:500 11px Inter,sans-serif;cursor:pointer}
 .dock button span{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--raise);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 18px -10px rgba(0,0,0,.25);transition:transform .12s}
 .dock button.main span{background:var(--ink);color:var(--bg)}
@@ -95,6 +96,7 @@ g.bad{animation:shake .32s}
     <button id="restart" aria-label="Restart level"><span><svg viewBox="0 0 20 20"><path d="M3.5 10a6.5 6.5 0 1 0 2-4.7M3.5 2.5v3.5H7"/></svg></span>Restart</button>
     <button id="hint" class="main" aria-label="Show a hint"><span><svg viewBox="0 0 20 20"><path d="M10 2.5a5 5 0 0 0-2.8 9.1V14h5.6v-2.4A5 5 0 0 0 10 2.5zM8 17h4"/></svg></span><em id="hintLbl" style="font-style:normal">Hint</em></button>
     <button id="skip" aria-label="Next level"><span><svg viewBox="0 0 20 20"><path d="M5 4l6 6-6 6M14 4v12"/></svg></span>Next</button>
+    <button id="music" aria-pressed="false" aria-label="Music"><span><svg viewBox="0 0 20 20"><path d="M7.5 15.5V4.5l9-2v11M7.5 15.5a2.2 2.2 0 1 1-2.2-2.2 2.2 2.2 0 0 1 2.2 2.2zM16.5 13.5a2.2 2.2 0 1 1-2.2-2.2 2.2 2.2 0 0 1 2.2 2.2z"/></svg></span><em id="musicLbl" style="font-style:normal">Music</em></button>
   </nav>
   <p class="ver" id="ver"></p>
 </div>
@@ -116,6 +118,89 @@ g.bad{animation:shake .32s}
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const buzz = (p) => { try { navigator.vibrate?.(p); } catch (e) {} };
+  // ---- Sound: an original ambient score generated live with Web Audio (no audio files).
+  // Slow chords (I maj7, vi7, IV maj7, V sus) on soft pads, a quiet bass and wandering bell notes
+  // from a pentatonic scale, through a gentle echo and a generated reverb.
+  const Sound = (() => {
+    let ctx = null, master, musicBus, fxBus, timer = null, next = 0, bar = 0, on = false;
+    const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+    const KEY = 62; // D
+    const CHORDS = [[0, 4, 7, 11], [-3, 0, 4, 7], [-7, -3, 0, 4], [-5, 0, 2, 7]];
+    const PENTA = [0, 2, 4, 7, 9];
+    const BAR = 8; // seconds per chord
+    const init = () => {
+      if (ctx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+      const rev = ctx.createConvolver(), len = ctx.sampleRate * 3.5, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2.6; }
+      rev.buffer = ir;
+      const wet = ctx.createGain(); wet.gain.value = 0.55; rev.connect(wet).connect(master);
+      const echo = ctx.createDelay(1.5), fb = ctx.createGain(), echoF = ctx.createBiquadFilter();
+      echo.delayTime.value = 0.62; fb.gain.value = 0.32; echoF.type = 'lowpass'; echoF.frequency.value = 2200;
+      echo.connect(echoF).connect(fb).connect(echo); echoF.connect(rev);
+      musicBus = ctx.createGain(); musicBus.gain.value = 0; musicBus.connect(master); musicBus.connect(rev);
+      fxBus = ctx.createGain(); fxBus.gain.value = 0.5; fxBus.connect(master); fxBus.connect(rev);
+      Sound.echo = echo;
+    };
+    const voice = (bus, type, f, t, att, hold, rel, vol, cutoff, toEcho) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+      o.type = type; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = cutoff;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att);
+      g.gain.setValueAtTime(vol, t + att + hold); g.gain.exponentialRampToValueAtTime(0.0001, t + att + hold + rel);
+      o.connect(lp).connect(g).connect(bus); if (toEcho) g.connect(Sound.echo);
+      o.start(t); o.stop(t + att + hold + rel + 0.1);
+    };
+    const schedule = () => {
+      while (next < ctx.currentTime + 1.5) {
+        const ch = CHORDS[bar % 4], t = next;
+        for (const iv of ch) for (const det of [-6, 6]) { voice(musicBus, 'triangle', hz(KEY + iv - 12) * 2 ** (det / 1200), t, 2.5, BAR - 2.5, 3.5, 0.035, 900, false); }
+        voice(musicBus, 'sine', hz(KEY + ch[0] - 24), t, 1.5, BAR - 2, 3, 0.09, 400, false);
+        let bt = t + 0.6 + Math.random() * 1.2;
+        while (bt < t + BAR - 0.5) {
+          const deg = PENTA[Math.floor(Math.random() * PENTA.length)], oct = Math.random() < 0.3 ? 24 : 12;
+          voice(musicBus, 'sine', hz(KEY + deg + oct), bt, 0.01, 0.05, 2.2, 0.05, 3000, true);
+          bt += 1.1 + Math.random() * 2.4;
+        }
+        next += BAR; bar++;
+      }
+    };
+    const start = () => {
+      init(); if (!ctx) return;
+      ctx.resume?.();
+      if (timer) return;
+      next = ctx.currentTime + 0.1;
+      musicBus.gain.cancelScheduledValues(ctx.currentTime);
+      musicBus.gain.setValueAtTime(musicBus.gain.value, ctx.currentTime);
+      musicBus.gain.linearRampToValueAtTime(1, ctx.currentTime + 3);
+      schedule(); timer = setInterval(schedule, 400);
+    };
+    const stop = () => {
+      if (!ctx || !timer) return;
+      clearInterval(timer); timer = null;
+      musicBus.gain.cancelScheduledValues(ctx.currentTime);
+      musicBus.gain.setValueAtTime(musicBus.gain.value, ctx.currentTime);
+      musicBus.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.2);
+    };
+    const fx = (kind, i = 0) => {
+      if (!on || !ctx) return;
+      const t = ctx.currentTime + 0.01;
+      if (kind === 'move') voice(fxBus, 'sine', hz(KEY + 12 + PENTA[i % 5] + 12 * ((i / 5 | 0) % 2)), t, 0.005, 0.02, 0.9, 0.12, 2600, true);
+      if (kind === 'block') { voice(fxBus, 'sine', hz(KEY - 17), t, 0.005, 0.03, 0.35, 0.22, 500, false); voice(fxBus, 'triangle', hz(KEY - 11), t, 0.005, 0.02, 0.25, 0.06, 600, false); }
+      if (kind === 'clear') [0, 4, 7, 11, 14].forEach((iv, k) => voice(fxBus, 'sine', hz(KEY + 12 + iv), t + k * 0.11, 0.005, 0.05, 1.8, 0.09, 3000, true));
+    };
+    return {
+      get on() { return on; },
+      set(v) { on = v; v ? start() : stop(); },
+      wake() { if (on) start(); },
+      sleep() { if (ctx && timer) { clearInterval(timer); timer = null; ctx.suspend?.(); } },
+      fx,
+    };
+  })();
+
   const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 
   const rng = (seed) => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -132,9 +217,10 @@ g.bad{animation:shake .32s}
   //   chain: chance a new line starts in the escape path of a free line     K/pick: boards built, which to keep
   const params = (n) => {
     if (n <= 5) { const cols = [5, 5, 6, 6, 6][n - 1]; return { cols, rows: Math.round(cols * 1.4), fill: 0.6 + n * 0.03, minLen: 2, maxLen: n < 4 ? 3 : 4, M: 1, chain: 0, K: 3, pick: 0, t: 0 }; }
-    const t = (n - 6) / (MAX_LEVEL - 6);
-    const cols = Math.round(6 + 6 * t);
-    return { cols, rows: Math.round(cols * 1.42), fill: 0.78 + 0.15 * t, minLen: 2, maxLen: 3 + Math.round(4 * t), M: 3 + Math.round(27 * t), chain: 0.35 + 0.6 * t, K: t < 0.5 ? 2 : 3, pick: Math.min(1, 0.4 + t), t };
+    const h = Math.min(1, (n - 5) / 25) ** 0.6;            // puzzle trickiness: about half by level 12, full by 30
+    const z = Math.min(1, (n - 5) / 95);                    // board size: keeps growing to level 100
+    const cols = Math.round(7 + 5 * z);
+    return { cols, rows: Math.round(cols * 1.42), fill: 0.8 + 0.08 * h + 0.06 * z, minLen: 2, maxLen: 3 + Math.round(2 * h + 2 * z), M: 4 + Math.round(26 * h + 10 * z), chain: 0.5 + 0.45 * h, K: 2 + Math.round(2 * h), pick: Math.min(1, 0.5 + h), t: h };
   };
 
   // Every level is solvable. The generator keeps a solving order and inserts each new line into it:
@@ -226,7 +312,7 @@ g.bad{animation:shake .32s}
     return { cols: lv.cols, rows: lv.rows, arrows: lv.arrows, score: lv.score };
   };
 
-  const VERSION = 'v1.5';
+  const VERSION = 'v1.6';
   $('ver').textContent = 'ArrowFlow ' + VERSION;
   let L, S, anims = 0;
 
@@ -345,7 +431,7 @@ g.bad{animation:shake .32s}
     const { hit, steps } = blocker(a);
     if (hit) {
       S.lives--;
-      buzz([30, 40, 30]);
+      buzz([30, 40, 30]); Sound.fx('block');
       a.g.style.setProperty('--sx', a.dir[0] * 6 + 'px');
       a.g.style.setProperty('--sy', a.dir[1] * 6 + 'px');
       a.g.classList.remove('bad'); void a.g.getBBox(); a.g.classList.add('bad');
@@ -356,7 +442,7 @@ g.bad{animation:shake .32s}
       return;
     }
     anims++;
-    buzz(12);
+    buzz(12); Sound.fx('move', S.gone.length);
     S.gone.push(id);
     hud();
     const lv = L;
@@ -367,7 +453,7 @@ g.bad{animation:shake .32s}
         const nxt = Math.min(MAX_LEVEL, S.level + 1);
         store.set('arrowflow-level', String(nxt));
         store.set('af-unlocked', String(Math.max(unlocked(), nxt)));
-        buzz([15, 60, 15]);
+        buzz([15, 60, 15]); Sound.fx('clear');
         const best = Math.max(+(store.get('af-best') || 0), S.level);
         store.set('af-best', String(best));
         if (S.level >= MAX_LEVEL) { sheet({ title: 'All 100 levels cleared', text: 'You finished ArrowFlow. Replay any level to chase three stars.', stars: S.lives, stats: [[L.arrows.length, 'lines'], [S.moves, 'moves'], [MAX_LEVEL, 'best level']], btn: 'Play level 100 again', fn: () => load(MAX_LEVEL) }); hud(); return; }
@@ -426,6 +512,20 @@ g.bad{animation:shake .32s}
   });
   $('restart').addEventListener('click', () => load(S.level));
   $('skip').addEventListener('click', () => { if (S.level < unlocked()) load(S.level + 1); });
+
+  // Music: on by default; browsers only allow sound after the first tap, so it starts then.
+  const musicUI = () => {
+    $('music').classList.toggle('on', Sound.on);
+    $('music').setAttribute('aria-pressed', String(Sound.on));
+    $('musicLbl').textContent = Sound.on ? 'Music on' : 'Music off';
+  };
+  Sound.on = false;
+  let musicWanted = store.get('af-music') !== '0';
+  musicUI();
+  $('music').addEventListener('click', () => { musicWanted = !Sound.on; store.set('af-music', musicWanted ? '1' : '0'); Sound.set(musicWanted); musicUI(); });
+  const firstTouch = () => { if (musicWanted && !Sound.on) { Sound.set(true); musicUI(); } removeEventListener('pointerdown', firstTouch, true); };
+  addEventListener('pointerdown', firstTouch, true);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) Sound.sleep(); else Sound.wake(); });
 
   const start = (d) => {
     const lv = Math.min(MAX_LEVEL, +(store.get('arrowflow-level') || store.get('unwind-level')) || 1);

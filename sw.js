@@ -1,7 +1,7 @@
 // ArrowFlow offline support. The game is one page, so it caches that page, its icons and fonts.
 // Pages: network first (so updates arrive), falling back to the cache when offline.
 // Everything else: cache first, refreshed in the background.
-const CACHE = 'arrowflow-v1.24';
+const CACHE = 'arrowflow-v1.25';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

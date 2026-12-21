@@ -2,6 +2,14 @@
 
 Every change gets a version number. The game shows the current one in Settings, and each version has a git tag.
 
+## v1.25 (2026-12-21): Better on phones
+
+- Android back button (and browser back or swipe back): closes Settings, Stats or the leaderboard, then goes from the board to the menu. On the menu it leaves the game as usual.
+- Bigger touch areas: the music switch and the line colour swatches respond to taps just outside them (about 44 px).
+- On narrow phones, Track and Lines get full-width rows, so the five tracks fit on one line and the eight colours sit in one row. Settings buttons are taller.
+- The nickname box scrolls into view above the keyboard.
+- No long-press callout on the board, no text resizing when an iPhone is turned sideways, and Android can add it to the home screen as a full-screen app.
+
 ## v1.24 (2026-12-21): Lull added, Bloom retired
 - **Lull**, a new track: a soft, rounded flute-like tone with a gentle wobble, drifting down in slow phrases from high to low over a warm low drone, in C major. Every phrase is generated fresh, so it never repeats.
 - **Bloom** is removed (Rain went in v1.23). The tracks are now Drift, Tide, Glow, Night and Lull. If Rain or Bloom was your track, you're moved to Drift.

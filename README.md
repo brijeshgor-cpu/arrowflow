@@ -12,7 +12,7 @@ To host it for free, turn on GitHub Pages (Settings → Pages → Deploy from br
 
 To try any level without changing your progress, add `?level=N` to the address, e.g. `https://brijeshgor-cpu.github.io/arrowflow/?level=100`.
 
-On a phone, open it in the browser and choose Share → Add to Home Screen. It gets the ArrowFlow icon and opens full screen like an app.
+On a phone, open it in the browser and choose Share → Add to Home Screen. It gets the ArrowFlow icon and opens full screen like an app. On Android, choose Add to Home screen or Install app from the browser menu; the back button closes sheets and returns to the menu.
 
 ## Versions
 

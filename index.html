@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#FAFAF8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E0F12" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-title" content="ArrowFlow">
 <title>ArrowFlow</title>
 <meta name="claude:search" content="ArrowFlow is a minimal arrow puzzle game. Each line on the grid ends in an arrow; tap a line and it slides out the way it points, but only if nothing is in its way. Clear the board in the right order without losing your three lives. Similar to arrow escape or untangle puzzles.">
@@ -19,7 +22,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-touch-callout:none}
 .app{height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:0 12px;height:40px;width:100%;max-width:760px;margin:0 auto}
 .lvl{display:flex;align-items:baseline;gap:7px;line-height:1;white-space:nowrap}
@@ -41,7 +44,7 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10
 .bar div{height:100%;width:0;background:var(--acc);transition:width .4s cubic-bezier(.2,.8,.2,1)}
 .stage{flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding:6px}
 .stage::-webkit-scrollbar{width:4px;height:4px}.stage::-webkit-scrollbar-thumb{background:var(--soft);border-radius:9px}
-svg#board{flex:none;margin:auto;display:block;touch-action:pan-x pan-y}
+svg#board{flex:none;margin:auto;display:block;touch-action:pan-x pan-y;-webkit-touch-callout:none}
 g.go{will-change:opacity}
 svg#board.in{animation:in .45s cubic-bezier(.2,.8,.2,1)}
 .dot{fill:light-dark(#D3D0C6,#33363E);transition:opacity .7s ease;transform-box:fill-box;transform-origin:center}.dot.hid{opacity:0}
@@ -51,8 +54,10 @@ svg#board.in{animation:in .45s cubic-bezier(.2,.8,.2,1)}
 .ar{fill:none}.hd{fill:var(--line,var(--ink))}
 /* a chosen line colour: the hint, pressed and leaving lines show in black or white so they stand out; red lines flash black or white on a wrong tap */
 :root[data-lc] g.arrow{--acc:var(--ink)}:root[data-lc=red] g.arrow{--bad:var(--ink)}
-.lcs{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.lcs button{width:26px;height:26px;border-radius:50%;border:0;padding:0;cursor:pointer;background:var(--c);box-shadow:inset 0 0 0 1px rgba(127,127,127,.25)}
+.lcs{display:flex;gap:14px 10px;flex-wrap:wrap;justify-content:flex-end}
+.lcs button{position:relative;width:28px;height:28px;border-radius:50%;border:0;padding:0;cursor:pointer;background:var(--c);box-shadow:inset 0 0 0 1px rgba(127,127,127,.25)}
+.lcs button::after{content:"";position:absolute;inset:-8px -5px}
+@media (max-width:440px){.lrow{flex-wrap:wrap}.lrow .lcs{width:100%;justify-content:space-between;gap:0;margin-top:10px;flex-wrap:nowrap}.lcs button::after{inset:-8px -3px}.lrow .tracks{width:100%;flex-wrap:nowrap;margin-top:8px}.lrow .tracks button{flex:1;min-width:0;padding:0 4px}.set .seg button{height:40px}}
 .lcs button.on{outline:2px solid var(--ink);outline-offset:2px}
 .lcs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 svg#board{cursor:pointer}
@@ -127,6 +132,7 @@ body:not(.daily) #lbBtn{display:none}
 .seg button{border:0;background:transparent;color:var(--mute);font:500 13px Inter,sans-serif;height:32px;min-width:52px;padding:0 10px;border-radius:9px;cursor:pointer}
 .seg button.on{background:var(--raise);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .seg button:disabled{opacity:.35;cursor:default}
+.sw::after{content:"";position:absolute;inset:-7px -4px}
 .sw{width:50px;height:30px;border:0;border-radius:99px;background:var(--soft);position:relative;cursor:pointer;transition:background .2s;padding:0}
 .sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
 .sw[aria-checked=true]{background:var(--acc)}.sw[aria-checked=true] i{transform:translateX(20px)}
@@ -209,9 +215,9 @@ body:not(.daily) #lbBtn{display:none}
   <div class="grab"></div>
   <h3 id="setT">Settings</h3>
   <div class="row"><span>Music</span><button class="sw" id="music" role="switch" aria-checked="false" aria-label="Music"><i></i></button></div>
-  <div class="row"><span>Track</span><div class="seg tracks" id="tracks" role="radiogroup" aria-label="Music track"></div></div>
+  <div class="row lrow"><span>Track</span><div class="seg tracks" id="tracks" role="radiogroup" aria-label="Music track"></div></div>
   <div class="row"><span>Theme</span><div class="seg" id="theme" role="radiogroup" aria-label="Theme"><button data-t="auto">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div></div>
-  <div class="row"><span>Lines</span><div class="lcs" id="lcs" role="radiogroup" aria-label="Line colour"></div></div>
+  <div class="row lrow"><span>Lines</span><div class="lcs" id="lcs" role="radiogroup" aria-label="Line colour"></div></div>
   <div class="row"><span>Board size</span><div class="seg"><button id="zout" aria-label="Smaller board">&minus;</button><button id="zfit" aria-label="Fit board to screen">Fit</button><button id="zin" aria-label="Bigger board">+</button></div></div>
   <button class="wide" id="skip">Next level</button>
   <button class="ghost" id="statsBtn" style="color:var(--ink);font-weight:600">Your stats</button>
@@ -632,7 +638,7 @@ body:not(.daily) #lbBtn{display:none}
   };
   /* GEN:END */
 
-  const VERSION = 'v1.24';
+  const VERSION = 'v1.25';
   // Try any level with ?level=N (a test run: clearing it doesn't change your saved progress).
   let TRIAL = Math.min(MAX_LEVEL, Math.max(0, +new URLSearchParams(location.search).get('level') | 0));
   $('ver').textContent = 'ArrowFlow ' + VERSION;
@@ -794,7 +800,23 @@ body:not(.daily) #lbBtn{display:none}
     $('scrim').classList.add('on'); $('sheet').classList.add('on');
     setTimeout(() => $('shB').focus(), 50);
   };
-  const closeSheet = () => { $('scrim').classList.remove('on'); document.querySelectorAll('.sheet.on').forEach((e) => e.classList.remove('on')); };
+  const closeSheet = () => { $('scrim').classList.remove('on'); document.querySelectorAll('.sheet.on').forEach((e) => e.classList.remove('on')); setTimeout(syncBack, 0); };
+  // Android back button (and browser back): one history entry stands in for "something to go back from".
+  // Back closes a settings, stats or leaderboard sheet, else leaves the board for the menu; on the bare menu it leaves the app.
+  let backGuard = false, backSkip = false;
+  const bareMenu = () => menuOpen && !document.querySelector('.sheet.on');
+  const syncBack = () => {
+    if (!backGuard && !bareMenu()) { history.pushState({ af: 1 }, ''); backGuard = true; }
+    else if (backGuard && bareMenu()) { backGuard = false; backSkip = true; history.back(); }
+  };
+  addEventListener('popstate', () => {
+    if (backSkip) { backSkip = false; return; }
+    backGuard = false;
+    const on = document.querySelector('.sheet.on');
+    if (on && on.id === 'sheet') { syncBack(); return; }
+    if (on) closeSheet(); else if (!menuOpen) openMenu();
+    syncBack();
+  });
 
   // Level cleared: a slow ripple of light across the dot grid from the centre.
   const dotWave = () => {
@@ -1017,7 +1039,7 @@ body:not(.daily) #lbBtn{display:none}
   $('skip').addEventListener('click', () => { if (MODE === 'daily') backToLevels(); else if (S.level < unlocked()) load(S.level + 1); });
 
   // Settings sheet: music, theme, board size, next level, version.
-  const openSet = () => { hud(); $('scrim').classList.add('on'); $('set').classList.add('on'); setTimeout(() => $('setDone').focus(), 50); };
+  const openSet = () => { hud(); $('scrim').classList.add('on'); $('set').classList.add('on'); setTimeout(() => $('setDone').focus(), 50); setTimeout(syncBack, 0); };
   $('gear').addEventListener('click', openSet);
   $('setDone').addEventListener('click', closeSheet);
   $('scrim').addEventListener('click', () => { if ($('set').classList.contains('on')) closeSheet(); });
@@ -1103,7 +1125,7 @@ body:not(.daily) #lbBtn{display:none}
     $('lbForm').hidden = !canPost;
     $('lbName').value = store.get('af-nick') || '';
     $('lbMsg').textContent = h && !h.posted && mine && !mine.token ? 'This one started offline, so it can\'t be ranked.' : h && h.posted ? `Posted as ${store.get('af-nick')}` + (h.rank ? `: #${h.rank}` : '') : '';
-    $('scrim').classList.add('on'); $('lb').classList.add('on');
+    $('scrim').classList.add('on'); $('lb').classList.add('on'); setTimeout(syncBack, 0);
     loadBoard(day);
   };
   const loadBoard = (day) => {
@@ -1130,6 +1152,8 @@ body:not(.daily) #lbBtn{display:none}
   });
   $('lbDay').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) openBoard(utcDay() + +b.dataset.o); });
   $('lbDone').addEventListener('click', closeSheet);
+  // Phones: keep the nickname box in view above the on-screen keyboard.
+  $('lbName').addEventListener('focus', () => setTimeout(() => $('lbName').scrollIntoView({ block: 'center', behavior: 'smooth' }), 350));
   $('lbBtn').addEventListener('click', () => openBoard(MODE === 'daily' ? S.daily : utcDay()));
   const playDaily = () => {
     const d = utcDay();
@@ -1156,9 +1180,9 @@ body:not(.daily) #lbBtn{display:none}
     $('mdGo').textContent = h ? 'See today\'s results' : sd && sd.seq.length ? 'Continue today\'s puzzle' : 'Play today\'s puzzle';
     $('mdGo').classList.toggle('done', !!h);
     $('mver').textContent = 'ArrowFlow ' + VERSION;
-    $('menu').hidden = false; menuOpen = true; document.body.classList.add('menu-on');
+    $('menu').hidden = false; menuOpen = true; document.body.classList.add('menu-on'); setTimeout(syncBack, 0);
   };
-  const closeMenu = () => { $('menu').hidden = true; menuOpen = false; document.body.classList.remove('menu-on'); lastT = performance.now(); };
+  const closeMenu = () => { $('menu').hidden = true; menuOpen = false; document.body.classList.remove('menu-on'); lastT = performance.now(); setTimeout(syncBack, 0); };
   $('menuBtn').addEventListener('click', openMenu);
   $('mcGo').addEventListener('click', () => {
     const lv = classicLevel();
@@ -1188,7 +1212,7 @@ body:not(.daily) #lbBtn{display:none}
     $('stD').innerHTML = [[days.length, 'days played'], [times.length ? fmtT(Math.min(...times)) : '–', 'best time'], [times.length ? fmtT(times.reduce((a, b) => a + b, 0) / times.length) : '–', 'average time'], [cur, 'day streak'], [best, 'best streak'], [ranks.length ? '#' + Math.min(...ranks) : '–', 'best rank']].map(tile).join('');
     $('stT').textContent = `Time played: ${fmtDur(ST.secs)} · ${ST.moves || 0} taps`;
     document.querySelectorAll('.sheet.on').forEach((e) => e.classList.remove('on'));
-    $('scrim').classList.add('on'); $('statsSheet').classList.add('on');
+    $('scrim').classList.add('on'); $('statsSheet').classList.add('on'); setTimeout(syncBack, 0);
   };
   $('statsBtn').addEventListener('click', openStats);
   $('stDone').addEventListener('click', closeSheet);

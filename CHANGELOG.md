@@ -2,6 +2,11 @@
 
 Every change gets a version number. The game shows the current one in Settings, and each version has a git tag.
 
+## v1.26 (2026-12-21): Line spacing
+
+- Settings → Line spacing: Normal (default, unchanged), Roomy or Extra. Boards are shown with squares of at least 26, 36 or 46 px, so there is more room between lines for bigger fingers. Lines keep their thickness.
+- Bigger spacing means more scrolling on large boards. Board size and pinch still work, and the choice is saved on the device. Stars and daily times are unaffected.
+
 ## v1.25 (2026-12-21): Better on phones
 
 - Android back button (and browser back or swipe back): closes Settings, Stats or the leaderboard, then goes from the board to the menu. On the menu it leaves the game as usual.

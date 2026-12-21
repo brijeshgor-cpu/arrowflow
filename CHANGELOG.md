@@ -2,6 +2,16 @@
 
 Every change gets a version number. The game shows the current one in Settings, and each version has a git tag.
 
+## v1.22 (2026-12-21): five distinct music tracks
+- The four extra tracks shared Drift's recipe (pads, bass, random bells) and sounded alike. Each now has its own instruments, all slow and calm:
+  - **Drift** (default): unchanged.
+  - **Rain:** rainfall with a soft low body and the odd drip, and a slow felt piano.
+  - **Tide:** waves rolling in and out twice every 14 seconds over a deep open drone, with a distant gliding call now and then.
+  - **Glow:** a warm electric-piano arpeggio at a slow walking pace, a soft bass on beats one and three, and a faint record crackle.
+  - **Night:** crickets, a low hush of strings and a breathy flute playing short phrases.
+- The tracks' loudness is evened out (within about 4 dB of each other, the new ones a little softer than Drift).
+- Move sounds still follow the chosen track's key.
+
 ## v1.21 (2026-12-21): line colours
 - **Settings → Lines:** pick the colour of the lines: Default (black in light mode, white in dark), Red, Orange, Amber, Green, Blue, Purple or Pink. Each colour has its own shade for light and dark mode. Saved on the device.
 - Default looks exactly as before.

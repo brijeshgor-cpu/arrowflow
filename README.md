@@ -34,7 +34,7 @@ See [CHANGELOG.md](CHANGELOG.md). The current version shows in Settings.
 - Level-cleared and out-of-lives sheets with a 3-star rating (one per life left), moves and best level
 - One-time tip on the first level; light vibration on Android for moves and mistakes
 - Lines slide out along their own path when cleared
-- Five relaxing ambient tracks generated live in the browser, each with its own sound (Drift: pads and bells; Bloom: birdsong, breeze and harp; Tide: waves over a deep drone; Glow: slow electric-piano arpeggio; Night: crickets and flute; no audio files), soft sound effects
+- Five relaxing ambient tracks generated live in the browser, each with its own sound (Drift: pads and bells; Tide: waves over a deep drone; Glow: slow electric-piano arpeggio; Night: crickets and flute; Lull: a soft flute tone drifting down over a warm drone; no audio files), soft sound effects
 - Auto, Light or Dark theme and eight line colours in Settings, keyboard play (Tab to a line, Enter to move it), reduced-motion support
 - Plays offline after the first visit (service worker in `sw.js`)
 - Saves automatically: the level you reached and the level in progress (lines cleared, lives, hints), so you can close it and continue later on that device

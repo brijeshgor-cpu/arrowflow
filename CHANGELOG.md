@@ -2,6 +2,11 @@
 
 Every change gets a version number. The game shows the current one in Settings, and each version has a git tag.
 
+## v1.24 (2026-12-21): Lull added, Bloom retired
+- **Lull**, a new track: a soft, rounded flute-like tone with a gentle wobble, drifting down in slow phrases from high to low over a warm low drone, in C major. Every phrase is generated fresh, so it never repeats.
+- **Bloom** is removed (Rain went in v1.23). The tracks are now Drift, Tide, Glow, Night and Lull. If Rain or Bloom was your track, you're moved to Drift.
+- All five tracks sit within about 4 dB of each other in loudness.
+
 ## v1.23 (2026-12-21): Bloom replaces Rain
 - **Bloom**, a new track in Rain's place: a garden morning with light birdsong (two birds, one higher), a soft breeze that rises and falls, and slow harp plucks that open each bar with a rolled chord.
 - If Rain was your track, you now get Bloom.

@@ -2,6 +2,11 @@
 
 Every change gets a version number. The game shows the current one in Settings, and each version has a git tag.
 
+## v1.23 (2026-12-21): Bloom replaces Rain
+- **Bloom**, a new track in Rain's place: a garden morning with light birdsong (two birds, one higher), a soft breeze that rises and falls, and slow harp plucks that open each bar with a rolled chord.
+- If Rain was your track, you now get Bloom.
+- Bloom's loudness matches the other tracks.
+
 ## v1.22 (2026-12-21): five distinct music tracks
 - The four extra tracks shared Drift's recipe (pads, bass, random bells) and sounded alike. Each now has its own instruments, all slow and calm:
   - **Drift** (default): unchanged.

@@ -252,13 +252,13 @@ body:not(.daily) #lbBtn{display:none}
   // ---- Sound: original ambient music generated live with Web Audio (no audio files). Five tracks, each
   // with its own instruments, all slow and calm, through a gentle echo and a generated reverb:
   //   Drift: soft pads, a quiet bass and wandering bell notes (the default).
-  //   Rain:  rainfall with drips, and a slow felt piano.
+  //   Bloom: a garden morning: light birdsong, a soft breeze and slow harp plucks.
   //   Tide:  waves rolling in and out over a deep open drone, with a distant gliding call now and then.
   //   Glow:  a warm electric-piano arpeggio at a slow walking pace, soft bass and a faint record crackle.
   //   Night: crickets, a low hush of strings and a breathy flute that plays short phrases.
   const TRACKS = {
     drift: { name: 'Drift', key: 62, bar: 8, chords: [[0, 4, 7, 11], [-3, 0, 4, 7], [-7, -3, 0, 4], [-5, 0, 2, 7]], scale: [0, 2, 4, 7, 9], pad: 'triangle', padVol: 0.035, padCut: 900, bass: 0.09, gap: [1.1, 2.4], bellVol: 0.05, high: 0.3 },
-    rain: { name: 'Rain', style: 'rain', gain: 2.5, key: 57, bar: 9, chords: [[0, 7], [-4, 3], [-7, 0], [-2, 5]], scale: [0, 3, 5, 7, 10], noise: 'rain' },
+    bloom: { name: 'Bloom', style: 'bloom', gain: 3.5, key: 64, bar: 8, chords: [[0, 4, 7, 12], [5, 9, 12, 16], [-3, 4, 7, 12], [-5, 2, 7, 11]], scale: [0, 2, 4, 7, 9], noise: 'breeze' },
     tide: { name: 'Tide', style: 'tide', gain: 1.15, key: 50, bar: 14, chords: [[0, 7, 12], [-5, 2, 7], [-3, 4, 9], [-7, 0, 7]], scale: [0, 2, 4, 7, 9], noise: 'sea' },
     glow: { name: 'Glow', style: 'glow', gain: 2.2, key: 60, bar: 6.72, chords: [[0, 4, 7, 11], [-3, 0, 4, 7], [-7, -3, 0, 4], [-5, -1, 2, 5]], scale: [0, 2, 4, 7, 9], noise: 'crackle' },
     night: { name: 'Night', style: 'night', gain: 1.8, key: 52, bar: 10, chords: [[0, 3, 7, 10], [-4, 0, 3, 7], [-7, -4, 0, 3], [-2, 2, 5, 9]], scale: [0, 3, 5, 7, 10], noise: 'crickets' },
@@ -292,8 +292,8 @@ body:not(.daily) #lbBtn{display:none}
       o.connect(lp).connect(g).connect(bus); if (toEcho) g.connect(Sound.echo);
       o.start(t); o.stop(t + att + hold + rel + 0.1);
     };
-    // Beds under the music, made from looping noise: rain (a hiss plus a soft low body), sea (brown noise
-    // whose level and brightness swell like waves) and record crackle (sparse soft clicks).
+    // Beds under the music, made from looping noise: breeze (soft brown noise that rises and falls), sea (brown
+    // noise whose level and brightness swell like waves) and record crackle (sparse soft clicks).
     const makeBed = (kind, bus) => {
       if (kind === 'crickets') return null; // crickets are scheduled as notes
       const len = ctx.sampleRate * 4, buf = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -301,27 +301,31 @@ body:not(.daily) #lbBtn{display:none}
         const d = buf.getChannelData(c); let b = 0;
         for (let i = 0; i < len; i++) {
           const w = Math.random() * 2 - 1;
-          if (kind === 'sea') { b = (b + 0.02 * w) / 1.02; d[i] = b * 3.5; }
+          if (kind === 'sea' || kind === 'breeze') { b = (b + 0.02 * w) / 1.02; d[i] = b * 3.5; }
           else if (kind === 'crackle') { b *= 0.6; if (Math.random() < 0.0004) b = (Math.random() < 0.5 ? -1 : 1) * (0.3 + Math.random() * 0.7); d[i] = b + w * 0.015; }
           else d[i] = w;
         }
       }
       const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
       src.buffer = buf; src.loop = true;
-      if (kind === 'rain') {
-        f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 0.5; g.gain.value = 0.05;
-        const f2 = ctx.createBiquadFilter(), g2 = ctx.createGain(); f2.type = 'lowpass'; f2.frequency.value = 450; g2.gain.value = 0.05;
-        src.connect(f2).connect(g2).connect(bus);
-      } else if (kind === 'crackle') { f.type = 'highpass'; f.frequency.value = 1200; g.gain.value = 0.05; }
+      if (kind === 'breeze') { f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 0.6; g.gain.value = 0.012; }
+      else if (kind === 'crackle') { f.type = 'highpass'; f.frequency.value = 1200; g.gain.value = 0.05; }
       else { f.type = 'lowpass'; f.frequency.value = 520; g.gain.value = 0.02; }
       src.connect(f).connect(g).connect(bus); src.start();
       return { src, g, f, kind };
     };
     // Instruments for the styled tracks.
     const R = (a, b) => a + Math.random() * (b - a);
-    const piano = (f, t, vol, dec) => { voice(tBus, 'sine', f, t, 0.008, 0.04, dec, vol, 1500, true); voice(tBus, 'sine', f * 2, t, 0.006, 0.02, dec * 0.35, vol * 0.18, 2500, false); };
+    const harp = (f, t, vol) => { voice(tBus, 'triangle', f, t, 0.004, 0.01, 3.2, vol, 2400, true); voice(tBus, 'sine', f * 2, t, 0.003, 0.005, 1.1, vol * 0.25, 4000, false); };
     const pluck = (f, t, vol, dec, cut) => { voice(tBus, 'sine', f, t, 0.006, 0.01, dec, vol, cut, false); voice(tBus, 'triangle', f * 2, t, 0.004, 0.005, dec * 0.4, vol * 0.15, cut, false); };
-    const drip = (t) => { const o = ctx.createOscillator(), g = ctx.createGain(), f = R(1500, 3200); o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.6, t + 0.08); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(R(0.006, 0.014), t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16); o.connect(g).connect(tBus); g.connect(Sound.echo); o.start(t); o.stop(t + 0.2); };
+    // one bird note: a quick sine sweep, soft at both ends
+    const tweet = (t, f1, f2, dur, vol) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.04); o.connect(g).connect(tBus); o.start(t); o.stop(t + dur + 0.06); };
+    // a short song: a few sweeping notes, sometimes ending in a soft trill
+    const birdSong = (t, lo, hi) => {
+      let bt = t; const n = 2 + Math.floor(Math.random() * 4), v = R(0.006, 0.011);
+      for (let k = 0; k < n; k++) { const f = R(lo, hi), d = R(0.06, 0.14); tweet(bt, f, f * (Math.random() < 0.5 ? R(1.15, 1.4) : R(0.7, 0.85)), d, v); bt += d + R(0.06, 0.16); }
+      if (Math.random() < 0.35) { const f = R(lo, hi); for (let k = 0; k < 6; k++) tweet(bt + k * 0.045, f, f * 1.08, 0.03, v * 0.7); }
+    };
     const glide = (f1, f2, t, dur, vol) => { const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter(); o.type = 'sine'; lp.type = 'lowpass'; lp.frequency.value = 1400; o.frequency.setValueAtTime(f1, t); o.frequency.setValueAtTime(f1, t + dur * 0.35); o.frequency.exponentialRampToValueAtTime(f2, t + dur * 0.7); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.3); g.gain.setValueAtTime(vol, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 2); o.connect(lp).connect(g).connect(tBus); g.connect(Sound.echo); o.start(t); o.stop(t + dur + 2.2); };
     const flute = (f, t, dur, vol) => {
       const o = ctx.createOscillator(), o2 = ctx.createOscillator(), lfo = ctx.createOscillator(), dep = ctx.createGain(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
@@ -334,12 +338,15 @@ body:not(.daily) #lbBtn{display:none}
     };
     const chirp = (t, f, vol) => voice(tBus, 'sine', f, t, 0.003, 0.012, 0.03, vol, 8000, false);
     const STYLE = {
-      // felt piano: a low open fifth at the start of each bar, then a few slow notes; drips in the rain
-      rain(t, B, ch) {
-        for (const iv of ch) piano(hz(T.key + iv - 12), t, 0.03, 5);
-        let pt = t + R(1.2, 2.2);
-        while (pt < t + B - 1) { piano(hz(T.key + T.scale[Math.floor(Math.random() * T.scale.length)] + (Math.random() < 0.3 ? 12 : 0)), pt, 0.04, 3.5); pt += R(1.4, 2.8); }
-        for (let k = 0, n = 4 + Math.floor(Math.random() * 5); k < n; k++) drip(t + R(0, B));
+      // a harp chord rolled upward at the start of each bar, a few slow single plucks after it, a faint warm pad,
+      // birds singing now and then (two birds, one higher than the other) and a breeze that rises and falls
+      bloom(t, B, ch) {
+        [...ch, ch[1] + 12].forEach((iv, k) => harp(hz(T.key + iv - 12), t + k * 0.14, 0.03));
+        let pt = t + R(2.2, 3.2);
+        while (pt < t + B - 1) { harp(hz(T.key + T.scale[Math.floor(Math.random() * T.scale.length)] + (Math.random() < 0.4 ? 12 : 0)), pt, 0.026); pt += R(1.2, 2.4); }
+        for (const iv of ch.slice(0, 3)) voice(tBus, 'sine', hz(T.key + iv - 12), t, 2, B - 2, 3, 0.01, 800, false);
+        for (let k = 0, n = Math.floor(R(1, 3.5)); k < n; k++) Math.random() < 0.6 ? birdSong(t + R(0.5, B - 1.5), 2600, 3800) : birdSong(t + R(0.5, B - 1.5), 1800, 2600);
+        if (bed) { const g = bed.g.gain, f = bed.f.frequency; g.setTargetAtTime(R(0.012, 0.022), t, B * 0.25); g.setTargetAtTime(0.006, t + B * 0.55, B * 0.2); f.setTargetAtTime(R(600, 1000), t, B * 0.3); }
       },
       // waves twice a bar over a deep open drone; now and then a distant call slides between two notes
       tide(t, B, ch) {
@@ -628,7 +635,7 @@ body:not(.daily) #lbBtn{display:none}
   };
   /* GEN:END */
 
-  const VERSION = 'v1.22';
+  const VERSION = 'v1.23';
   // Try any level with ?level=N (a test run: clearing it doesn't change your saved progress).
   let TRIAL = Math.min(MAX_LEVEL, Math.max(0, +new URLSearchParams(location.search).get('level') | 0));
   $('ver').textContent = 'ArrowFlow ' + VERSION;
@@ -1192,6 +1199,7 @@ body:not(.daily) #lbBtn{display:none}
   // ---- Music tracks
   $('tracks').innerHTML = Object.entries(TRACKS).map(([id, t]) => `<button data-k="${id}">${t.name}</button>`).join('');
   const trackUI = () => document.querySelectorAll('#tracks button').forEach((b) => b.classList.toggle('on', b.dataset.k === Sound.track));
+  if (store.get('af-track') === 'rain') store.set('af-track', 'bloom'); // v1.23 replaced Rain with Bloom
   Sound.setTrack(store.get('af-track') || 'drift'); trackUI();
   $('tracks').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;

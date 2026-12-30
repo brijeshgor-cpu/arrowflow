@@ -3,6 +3,7 @@
 // Routes: GET /api/start?day=D (start token), GET /api/board?day=D, POST /api/score.
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 /*GEN*/
+/*NICK*/
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
 const json = (o, status = 200, extra = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...CORS, ...extra } });
 const utcDay = () => Math.floor(Date.now() / 86400000);
@@ -22,7 +23,10 @@ const dayKey = (d) => `day:${d}`, nickKey = (n) => `nick:${n.toLowerCase()}`;
 const BOARDS = new Map();
 const boardFor = (d) => { if (!BOARDS.has(d)) { if (BOARDS.size > 4) BOARDS.clear(); BOARDS.set(d, buildDaily(d)); } return BOARDS.get(d); };
 const cmp = (a, b) => a.t - b.t || a.w - b.w || a.at - b.at;
-const ranked = (rows) => { rows.sort(cmp); let r = 0; return rows.map((e, i) => ({ rank: i && rows[i - 1].t === e.t && rows[i - 1].w === e.w ? r : (r = i + 1), name: e.name, t: e.t, w: e.w })); };
+// Names that fail the filter, or that were reported and added to cfg:banned, show as "Player".
+const shown = (n, banned) => (nameOk(n) && !banned.has(n.toLowerCase()) ? n : 'Player');
+const ranked = (rows, banned = new Set()) => { rows.sort(cmp); let r = 0; return rows.map((e, i) => ({ rank: i && rows[i - 1].t === e.t && rows[i - 1].w === e.w ? r : (r = i + 1), name: shown(e.name, banned), t: e.t, w: e.w })); };
+const bannedSet = async (env) => new Set(((await env.KV.get('cfg:banned', 'json')) || []).map((n) => String(n).toLowerCase()));
 
 // Replay the taps on the day's board: every tap must be a line still on the board; blocked taps count as
 // wrong (+10 s each); the board must end empty.
@@ -56,7 +60,7 @@ export default {
     if (req.method === 'GET' && url.pathname === '/api/board') {
       if (!Number.isInteger(day) || day < DAILY_START || day > today) return json({ error: 'Unknown day.' }, 400);
       const rows = (await env.KV.get(dayKey(day), 'json')) || [];
-      return json({ day, total: rows.length, entries: ranked(rows).slice(0, 100) }, 200, { 'cache-control': 'max-age=15' });
+      return json({ day, total: rows.length, entries: ranked(rows, await bannedSet(env)).slice(0, 100) }, 200, { 'cache-control': 'max-age=15' });
     }
     if (req.method === 'POST' && url.pathname === '/api/score') {
       let b; try { b = await req.json(); } catch (e) { return json({ error: 'Bad request.' }, 400); }
@@ -66,6 +70,7 @@ export default {
       if (+td !== d || !ts || sig !== await hmac(env, `${td}.${ts}`)) return json({ error: 'This game wasn\'t started online, so it can\'t be ranked.' }, 400);
       const name = String(b.name || '').replace(/[^\p{L}\p{N} _.'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
       if (!name) return json({ error: 'Pick a nickname using letters and numbers.' }, 400);
+      if (!nameOk(name) || (await bannedSet(env)).has(name.toLowerCase())) return json({ error: 'That nickname isn\'t allowed. Please pick another.', rejected: true }, 400);
       const r = replay(boardFor(d), b.seq);
       if (!r) return json({ error: 'That solve doesn\'t check out.' }, 400);
       const secs = Number(b.secs), elapsed = (Date.now() - Number(ts)) / 1000;
@@ -80,7 +85,7 @@ export default {
       const e = { name, t: Math.round(secs) + 10 * r.wrong, w: r.wrong, s: Math.round(secs), at: Date.now() };
       rows.push(e);
       await env.KV.put(dayKey(d), JSON.stringify(rows), { expirationTtl: 400 * 86400 });
-      const list = ranked(rows.slice()), me = list.find((x) => x.name === name);
+      const list = ranked(rows.slice()), me = list.find((x) => x.name === name) || list[list.length - 1];
       return json({ ok: true, name, key, rank: me.rank, total: rows.length, t: e.t, w: e.w });
     }
     return json({ error: 'Not found' }, 404);

@@ -67,5 +67,5 @@ None, other than price and currency.
 6. REGULATED INDUSTRY OR PROTECTED MATERIAL
 Not applicable. All art, music and puzzles are original.
 7. IN-APP PURCHASE
-"Unlock all 500 levels", non-consumable, £3.99. Unlocks levels 21–500. Levels 1–20, the daily puzzle and every setting stay free. Offensive leaderboard nicknames can be reported to bg27studios@proton.me and are removed.
+"Unlock all 500 levels", non-consumable, £3.99. Unlocks levels 21–500. Levels 1–20, the daily puzzle and every setting stay free. Leaderboard nicknames are filtered for offensive words, and any that get through can be reported to bg27studios@proton.me and are removed.
 ```

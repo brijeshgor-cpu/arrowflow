@@ -54,8 +54,8 @@ App Store Connect > **TestFlight > Internal Testing > +**, add yourself, automat
 - **Age rating**: no violence, gambling or mature themes. User-generated content: yes, public leaderboard nicknames (see the uncertainty below).
 - Version page: attach the in-app purchase, then **Add for Review** on both the version and the purchase.
 
-## Main uncertainty: the leaderboard nicknames
-Apple's guideline 1.2 asks apps with public user content for a filter, a way to report it and a contact. Today the Worker only strips odd characters. Before submitting, add a word filter to the Worker and mention in the review notes that offensive nicknames can be reported to bg27studios@proton.me and are removed.
+## Leaderboard nicknames (Apple guideline 1.2)
+Apple asks apps with public user content for a filter, a way to report it and a contact. The Worker filters nicknames (swear words, slurs, sexual terms, disguised spellings; see `worker/README.md`), offensive names can be reported to bg27studios@proton.me, and a reported name is removed by adding it to `cfg:banned` (no deploy). The review notes say so.
 
 ## Updating the app later
 Change the game as usual, bump `VERSION` (the App Store version follows it), then start the Codemagic build again. Test with `node test/app.e2e.cjs` (after `npm ci && npm run build` in `app/`, Node 24 for `cap sync`).

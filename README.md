@@ -41,4 +41,4 @@ See [CHANGELOG.md](CHANGELOG.md). The current version shows in Settings.
 
 ## iPhone app
 
-`app/` wraps the same game for the App Store, named **Arrowcalm** there (the build swaps the name), with Capacitor, built in the cloud by Codemagic (`codemagic.yaml`). In the app, levels 1–20 and the daily puzzle are free and one purchase unlocks the rest. Steps: `docs/APP_STORE.md`; listing text: `docs/STORE_LISTING.md`; screenshots: `node tools/store-shots.cjs`; test: `node test/app.e2e.cjs`.
+`app/` wraps the same game for the App Store, named **Pointivo** there (the build swaps the name), with Capacitor, built in the cloud by Codemagic (`codemagic.yaml`). In the app, levels 1–20 and the daily puzzle are free and one purchase unlocks the rest. Steps: `docs/APP_STORE.md`; listing text: `docs/STORE_LISTING.md`; screenshots: `node tools/store-shots.cjs`; test: `node test/app.e2e.cjs`.

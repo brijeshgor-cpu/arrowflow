@@ -1,7 +1,7 @@
-# Builds the Arrowcalm iPhone app (the web game is ArrowFlow) on a cloud Mac and sends it to TestFlight. See docs/APP_STORE.md.
+# Builds the Pointivo iPhone app (the web game is ArrowFlow) on a cloud Mac and sends it to TestFlight. See docs/APP_STORE.md.
 workflows:
   ios-testflight:
-    name: Arrowcalm to TestFlight
+    name: Pointivo to TestFlight
     instance_type: mac_mini_m2
     max_build_duration: 30
     working_directory: app
@@ -31,7 +31,7 @@ workflows:
 
   # Only checks that the app compiles. Needs no Apple key or signing, and sends nothing to Apple.
   ios-compile-check:
-    name: Arrowcalm compile check only
+    name: Pointivo compile check only
     instance_type: mac_mini_m2
     max_build_duration: 20
     working_directory: app

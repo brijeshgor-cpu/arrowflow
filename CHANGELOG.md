@@ -2,6 +2,10 @@
 
 Every change gets a version number. The game shows the current one in Settings, and each version has a git tag.
 
+## App name (2026-12-31): Pointivo on the App Store
+
+- Renamed again: the iPhone app is Pointivo (App Store: "Pointivo: Arrow Puzzle"), because Arrowcalm already exists on Google Play. Pages moved to bg27studios.com/pointivo/; the old addresses redirect.
+
 ## App name (2026-12-31): Arrowcalm on the App Store
 
 - The iPhone app is called Arrowcalm (App Store: "Arrowcalm: Arrow Puzzle"), because ArrowFlow was already taken there. The web game keeps the name ArrowFlow.

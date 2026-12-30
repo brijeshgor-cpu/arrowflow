@@ -9,8 +9,8 @@ cpSync(new URL('node_modules/@capacitor/core/dist/index.js', here), new URL('ven
 let html = readFileSync(new URL('index.html', root), 'utf8');
 const m = html.match(/\n<script>\n([\s\S]*)\n<\/script>\n<\/body>/);
 if (!m) throw new Error('index.html: the game script block was not found');
-// The App Store name is Arrowcalm (ArrowFlow was taken there); the web game keeps ArrowFlow.
-const NAME = 'Arrowcalm', rename = (t) => t.replace(/ArrowFlow/g, NAME);
+// The App Store name is Pointivo (ArrowFlow was taken there); the web game keeps ArrowFlow.
+const NAME = 'Pointivo', rename = (t) => t.replace(/ArrowFlow/g, NAME);
 writeFileSync(new URL('game.js', www), rename(m[1]) + '\n');
 html = html.replace(m[0], '\n<script type="module" src="boot.js"></script>\n</body>');
 const swap = (re, b) => { if (!re.test(html)) throw new Error(`index.html no longer matches ${re}`); html = html.replace(re, b); };

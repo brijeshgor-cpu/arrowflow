@@ -3,8 +3,8 @@
 Paste these into App Store Connect. Screenshots: `node tools/store-shots.cjs` (after `npm run build` in `app/`).
 
 ## App Information
-- **Name**: ArrowFlow (fallback if taken: ArrowFlow: Calm Puzzle)
-- **Subtitle** (30 max): Calm arrow puzzles
+- **Name** (30 max): Arrowcalm: Arrow Puzzle
+- **Subtitle** (30 max): Slide every line out
 - **Category**: Games. Subcategories Puzzle and Casual.
 
 ## Version page
@@ -16,7 +16,7 @@ A new daily puzzle every day, 500 levels that grow from gentle to deep, and noth
 
 Every line ends in an arrow. Tap a line and it slides away the way it points, but only if nothing is in its path. Clear the board in the right order.
 
-ArrowFlow starts gently and grows into puzzles that need real planning: lines that block lines that block lines, and boards shaped like diamonds, hearts and waves.
+Arrowcalm starts gently and grows into puzzles that need real planning: lines that block lines that block lines, and boards shaped like diamonds, hearts and waves.
 
 HOW IT PLAYS
 • Tap a line to send it off the board
@@ -43,13 +43,13 @@ Made in Britain by BG27 Studios.
 
 arrow,puzzle,logic,brain,relaxing,calm,daily,minimal,lines,maze,unblock,escape,offline,zen,think
 
-- **Support URL**: https://bg27studios.com/arrowflow/
-- **Marketing URL** (optional): https://bg27studios.com/arrowflow/
+- **Support URL**: https://bg27studios.com/arrowcalm/
+- **Marketing URL** (optional): https://bg27studios.com/arrowcalm/
 - **Copyright**: 2026 and the account holder's name
 - **Version**: follows `VERSION` in index.html (v1.27 → 1.27.0)
 
 ## App Privacy
-- **Privacy Policy URL**: https://bg27studios.com/arrowflow/privacy/
+- **Privacy Policy URL**: https://bg27studios.com/arrowcalm/privacy/
 - **Data collected**: none. Choose "Data Not Collected".
 
 ## App Review notes (fill the blanks before pasting; see Bench of Rivals' checklist §5)
@@ -57,7 +57,7 @@ arrow,puzzle,logic,brain,relaxing,calm,daily,minimal,lines,maze,unblock,escape,o
 1. SCREEN RECORDING
 Attached. Recorded on a physical iPhone ___ running iOS ___. It starts by launching the app and shows a level, a hint, the daily puzzle, the unlock screen after level 20, the purchase, level 21 and Restore purchase.
 2. PURPOSE AND AUDIENCE
-ArrowFlow is a calm logic puzzle for adults and teenagers who enjoy short brain-teasers. Players clear a board of arrow-tipped lines in the right order. It offers a relaxing, ad-free way to practise planning ahead.
+Arrowcalm is a calm logic puzzle for adults and teenagers who enjoy short brain-teasers. Players clear a board of arrow-tipped lines in the right order. It offers a relaxing, ad-free way to practise planning ahead.
 3. SETUP AND ACCESS
 No account. Classic levels start from the menu (Play level 1). The in-app purchase appears after level 20, or any time from Settings (sun icon, top right) > Unlock all 500 levels. Restore purchase is on the same screen and in Settings.
 4. EXTERNAL SERVICES

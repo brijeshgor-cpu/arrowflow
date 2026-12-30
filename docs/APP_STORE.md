@@ -1,4 +1,6 @@
-# Getting ArrowFlow on the App Store without a Mac
+# Getting Arrowcalm on the App Store without a Mac
+
+The App Store name is **Arrowcalm: Arrow Puzzle** ("ArrowFlow" was taken there; Pointivo is a registered US trademark for app software). The home-screen name is Arrowcalm. The web game keeps the name ArrowFlow; `app/build.mjs` swaps the name in the app build. The bundle ID stays `com.bg27studios.arrowflow` (players never see it).
 
 Same route as Bench of Rivals (its `docs/NEW_APP_CHECKLIST.md` has the full lessons: review video, the seven answers, resubmitting). Never send anyone the `.p8` key, the certificate files or the Apple login.
 
@@ -13,8 +15,8 @@ Same route as Bench of Rivals (its `docs/NEW_APP_CHECKLIST.md` has the full less
 | Web version | Stays fully free for now (`brijeshgor-cpu.github.io/arrowflow`). The lock only exists in the iPhone app (`AF_NATIVE`). |
 
 ## 1. App ID and listing (developer.apple.com and appstoreconnect.apple.com)
-1. https://developer.apple.com/account/resources/identifiers > **+** > App IDs > App. Description `ArrowFlow`, explicit bundle ID `com.bg27studios.arrowflow`. In-App Purchase is ticked by default. Permanent once uploaded.
-2. App Store Connect > **Apps > + > New App**: iOS, name `ArrowFlow` (if taken, `ArrowFlow: Calm Puzzle`), primary language English (U.K.), that bundle ID, SKU `arrowflow`.
+1. https://developer.apple.com/account/resources/identifiers > **+** > App IDs > App. Description `Arrowcalm`, explicit bundle ID `com.bg27studios.arrowflow`. In-App Purchase is ticked by default. Permanent once uploaded.
+2. App Store Connect > **Apps > + > New App**: iOS, name `Arrowcalm: Arrow Puzzle`, primary language English (U.K.), that bundle ID, SKU `arrowcalm`. If Apple says the name is taken, stop and tell Claude (the free alternative checked was `Lineslip: Arrow Puzzle`).
 3. In the app, **Monetization > In-App Purchases > +**:
 
 | Field | Value |
@@ -29,13 +31,13 @@ Same route as Bench of Rivals (its `docs/NEW_APP_CHECKLIST.md` has the full less
 | Review screenshot | The unlock screen, from TestFlight (after level 20, or Settings > Unlock all 500 levels) |
 
 ## 2. Signing (one-off, about 10 minutes)
-1. Apple: **Profiles > + > App Store Connect**, choose `com.bg27studios.arrowflow` and the existing Apple Distribution certificate (the one made for Bench of Rivals), name it `ArrowFlow App Store`, generate.
+1. Apple: **Profiles > + > App Store Connect**, choose `com.bg27studios.arrowflow` and the existing Apple Distribution certificate (the one made for Bench of Rivals), name it `Arrowcalm App Store`, generate.
 2. Codemagic: **Team settings > Code signing identities > iOS provisioning profiles > Fetch profiles**, and pick it.
 
 ## 3. Build
 1. Codemagic > **Add application** > GitHub > `brijeshgor-cpu/arrowflow`. It finds `codemagic.yaml`.
-2. Optional first: start the workflow **ArrowFlow compile check only** (no Apple key needed).
-3. Start **ArrowFlow to TestFlight**. About 10–15 minutes. It uploads to App Store Connect by itself.
+2. Optional first: start the workflow **Arrowcalm compile check only** (no Apple key needed).
+3. Start **Arrowcalm to TestFlight**. About 10–15 minutes. It uploads to App Store Connect by itself.
 
 ## 4. Test on your iPhone (TestFlight)
 App Store Connect > **TestFlight > Internal Testing > +**, add yourself, automatic distribution on. Purchases in TestFlight are free.
@@ -49,7 +51,7 @@ App Store Connect > **TestFlight > Internal Testing > +**, add yourself, automat
 - [ ] Aeroplane mode: levels still play
 
 ## 5. Submit
-- **Support URL** `https://bg27studios.com/arrowflow/` · **Privacy URL** `https://bg27studios.com/arrowflow/privacy/` (both in the `rivals-support` repository).
+- **Support URL** `https://bg27studios.com/arrowcalm/` · **Privacy URL** `https://bg27studios.com/arrowcalm/privacy/` (both in the `rivals-support` repository).
 - **Text to paste**: `docs/STORE_LISTING.md`. **Screenshots**: `npm run build` in `app/`, then `node tools/store-shots.cjs` (6.9-inch, 1320 × 2868).
 - **App Privacy**: **Data Not Collected** (the app has no leaderboard, analytics or account; Apple handles the purchase).
 - **Age rating**: no violence, gambling or mature themes, no user-generated content, no unrestricted web access.

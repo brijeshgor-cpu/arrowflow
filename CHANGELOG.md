@@ -2,6 +2,11 @@
 
 Every change gets a version number. The game shows the current one in Settings, and each version has a git tag.
 
+## App name (2026-12-31): Arrowcalm on the App Store
+
+- The iPhone app is called Arrowcalm (App Store: "Arrowcalm: Arrow Puzzle"), because ArrowFlow was already taken there. The web game keeps the name ArrowFlow.
+- Support and privacy pages moved to bg27studios.com/arrowcalm/.
+
 ## v1.28 (2026-12-31): No leaderboard in the iPhone app
 
 - The iPhone app has no online leaderboard and never contacts a server: finishing the daily puzzle shows your time, best time and streak. This keeps the App Store privacy label at "Data Not Collected".

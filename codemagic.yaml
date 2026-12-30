@@ -1,7 +1,7 @@
-# Builds the ArrowFlow iPhone app on a cloud Mac and sends it to TestFlight. See docs/APP_STORE.md.
+# Builds the Arrowcalm iPhone app (the web game is ArrowFlow) on a cloud Mac and sends it to TestFlight. See docs/APP_STORE.md.
 workflows:
   ios-testflight:
-    name: ArrowFlow to TestFlight
+    name: Arrowcalm to TestFlight
     instance_type: mac_mini_m2
     max_build_duration: 30
     working_directory: app
@@ -31,7 +31,7 @@ workflows:
 
   # Only checks that the app compiles. Needs no Apple key or signing, and sends nothing to Apple.
   ios-compile-check:
-    name: ArrowFlow compile check only
+    name: Arrowcalm compile check only
     instance_type: mac_mini_m2
     max_build_duration: 20
     working_directory: app

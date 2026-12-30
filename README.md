@@ -38,3 +38,7 @@ See [CHANGELOG.md](CHANGELOG.md). The current version shows in Settings.
 - Auto, Light or Dark theme and eight line colours in Settings, Line spacing (Normal, Roomy, Extra) for easier taps, keyboard play (Tab to a line, Enter to move it), reduced-motion support
 - Plays offline after the first visit (service worker in `sw.js`)
 - Saves automatically: the level you reached and the level in progress (lines cleared, lives, hints), so you can close it and continue later on that device
+
+## iPhone app
+
+`app/` wraps the same game for the App Store with Capacitor, built in the cloud by Codemagic (`codemagic.yaml`). In the app, levels 1–20 and the daily puzzle are free and one purchase unlocks the rest. Steps: `docs/APP_STORE.md`; listing text: `docs/STORE_LISTING.md`; screenshots: `node tools/store-shots.cjs`; test: `node test/app.e2e.cjs`.

@@ -2,6 +2,13 @@
 
 Every change gets a version number. The game shows the current one in Settings, and each version has a git tag.
 
+## v1.27 (2026-12-30): Ready for the iPhone app
+
+- The iPhone app (in `app/`) is built from the same game. In the app, levels 1–20 and the daily puzzle are free, and one purchase unlocks levels 21–500. Restore purchase is in Settings.
+- The web version is unchanged and stays fully free.
+- In the app: real vibration on taps, saves copied to the app's own storage, no test runs.
+- Small phones (320 px wide) hide the tier name in the header so it no longer runs into the lives.
+
 ## v1.26 (2026-12-21): Line spacing
 
 - Settings → Line spacing: Normal (default, unchanged), Roomy or Extra. Boards are shown with squares of at least 26, 36 or 46 px, so there is more room between lines for bigger fingers. Lines keep their thickness.

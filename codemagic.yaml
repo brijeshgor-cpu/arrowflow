@@ -1,0 +1,49 @@
+# Builds the ArrowFlow iPhone app on a cloud Mac and sends it to TestFlight. See docs/APP_STORE.md.
+workflows:
+  ios-testflight:
+    name: ArrowFlow to TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    working_directory: app
+    integrations:
+      app_store_connect: Bench of Rivals # the Apple key already saved in Codemagic; one key works for every app on the account
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.bg27studios.arrowflow
+      node: 24
+      xcode: latest
+    scripts:
+      - name: Install
+        script: npm ci
+      - name: Copy the game into the app
+        script: BUILD_NUMBER=$PROJECT_BUILD_NUMBER npm run sync
+      - name: Set up signing
+        script: xcode-project use-profiles --project ios/App/App.xcodeproj
+      - name: Build
+        script: xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+
+  # Only checks that the app compiles. Needs no Apple key or signing, and sends nothing to Apple.
+  ios-compile-check:
+    name: ArrowFlow compile check only
+    instance_type: mac_mini_m2
+    max_build_duration: 20
+    working_directory: app
+    environment:
+      node: 24
+      xcode: latest
+    scripts:
+      - name: Install
+        script: npm ci
+      - name: Copy the game into the app
+        script: npm run sync
+      - name: Compile
+        script: |
+          xcodebuild -version
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build

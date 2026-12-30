@@ -1,0 +1,10 @@
+{
+  "appId": "com.bg27studios.arrowflow",
+  "appName": "ArrowFlow",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "backgroundColor": "#0E0F12"
+  }
+}

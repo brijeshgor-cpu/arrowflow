@@ -82,6 +82,9 @@ g.bad{animation:shake .32s}
 .info h4{margin:18px 0 8px;font:600 13px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .info .sub{margin:4px 0 10px;font-size:13px;color:var(--mute)}
 .info .stats{margin-bottom:4px}
+@media (max-width:340px){#tier{display:none}}
+.buyl{list-style:none;margin:8px 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px}.buyl li{display:flex;gap:6px;white-space:nowrap;background:var(--bg);border-radius:99px;padding:6px 11px;font-size:13px}.buyl span{color:var(--mute)}
+#buy .wide{margin-top:6px}#buyB:disabled{opacity:.5}
 .tierbar{height:6px;border-radius:9px;background:var(--soft);overflow:hidden}.tierbar div{height:100%;background:var(--acc);border-radius:9px}
 .mid{display:flex;justify-content:center}
 .lft{display:flex;align-items:center;gap:6px;margin-left:-6px}
@@ -221,6 +224,8 @@ body:not(.daily) #lbBtn{display:none}
   <div class="row lrow"><span>Line spacing</span><div class="seg" id="spacing" role="radiogroup" aria-label="Line spacing"><button data-sp="normal">Normal</button><button data-sp="roomy">Roomy</button><button data-sp="extra">Extra</button></div></div>
   <div class="row"><span>Board size</span><div class="seg"><button id="zout" aria-label="Smaller board">&minus;</button><button id="zfit" aria-label="Fit board to screen">Fit</button><button id="zin" aria-label="Bigger board">+</button></div></div>
   <button class="wide" id="skip">Next level</button>
+  <button class="ghost" id="setBuy" hidden style="color:var(--acc);font-weight:600">Unlock all 500 levels</button>
+  <button class="ghost" id="setRestore" hidden>Restore purchase</button>
   <button class="ghost" id="statsBtn" style="color:var(--ink);font-weight:600">Your stats</button>
   <button class="ghost" id="setDone">Done</button>
   <p class="ver" id="ver"></p>
@@ -238,6 +243,20 @@ body:not(.daily) #lbBtn{display:none}
   <p class="sub" id="stT"></p>
   <button class="ghost" id="stDone">Done</button>
 </div>
+<div class="sheet info" id="buy" role="dialog" aria-modal="true" aria-labelledby="buyH">
+  <div class="grab"></div>
+  <h3 id="buyH">Unlock the full game</h3>
+  <p class="sub" id="buyP">You've played the 20 free levels. The full game has 480 more, each one deeper than the last.</p>
+  <ul class="buyl">
+    <li><b>Challenging</b><span>21–30</span></li><li><b>Hard</b><span>31–70</span></li><li><b>Expert</b><span>71–120</span></li><li><b>Master</b><span>121–180</span></li>
+    <li><b>Grandmaster</b><span>181–250</span></li><li><b>Legend</b><span>251–375</span></li><li><b>Mythic</b><span>376–500</span></li>
+  </ul>
+  <p class="sub">One payment. No subscription, no adverts. The daily puzzle stays free.</p>
+  <button class="wide" id="buyB">Unlock all 500 levels</button>
+  <button class="ghost" id="buyR">Restore purchase</button>
+  <button class="ghost" id="buyX">Not now</button>
+  <p class="sub" id="buyMsg" aria-live="polite" style="text-align:center"></p>
+</div>
 <div class="sheet info" id="lb" role="dialog" aria-modal="true" aria-labelledby="lbT">
   <div class="grab"></div>
   <h3 id="lbT">Daily</h3>
@@ -251,11 +270,14 @@ body:not(.daily) #lbBtn{display:none}
 <script>
 {
   const $ = (i) => document.getElementById(i);
+  // In the iPhone app, app/web/boot.js sets AF_NATIVE (Apple purchases, haptics, storage). On the web it is absent and every level is free.
+  const NATIVE = globalThis.AF_NATIVE || null, FREE = 20, FULL = 'com.bg27studios.arrowflow.full';
+  const locked = (n) => !!NATIVE && n > FREE && !NATIVE.shop.owns(FULL);
   const NS = 'http://www.w3.org/2000/svg';
   const CS = 40;
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const buzz = (p) => { try { navigator.vibrate?.(p); } catch (e) {} };
+  const buzz = (p) => { try { if (NATIVE) NATIVE.haptic(!Array.isArray(p) ? 'tap' : p[0] === 30 ? 'bad' : 'win'); else navigator.vibrate?.(p); } catch (e) {} };
   // ---- Sound: original ambient music generated live with Web Audio (no audio files). Five tracks, each
   // with its own instruments, all slow and calm, through a gentle echo and a generated reverb:
   //   Drift: soft pads, a quiet bass and wandering bell notes (the default).
@@ -441,7 +463,7 @@ body:not(.daily) #lbBtn{display:none}
     };
   })();
 
-  const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} NATIVE?.backup(); } };
 
   /* GEN:START: the level generator, shared with worker/ (the daily leaderboard checks solves with it). No DOM code in here. */
   const WD = [20, 8, 4]; // depth weights: reach the deepest chain, keep each round narrow, deepen the lines it blocks
@@ -639,9 +661,9 @@ body:not(.daily) #lbBtn{display:none}
   };
   /* GEN:END */
 
-  const VERSION = 'v1.26';
+  const VERSION = 'v1.27';
   // Try any level with ?level=N (a test run: clearing it doesn't change your saved progress).
-  let TRIAL = Math.min(MAX_LEVEL, Math.max(0, +new URLSearchParams(location.search).get('level') | 0));
+  let TRIAL = NATIVE ? 0 : Math.min(MAX_LEVEL, Math.max(0, +new URLSearchParams(location.search).get('level') | 0));
   $('ver').textContent = 'ArrowFlow ' + VERSION;
   let L, S, anims = 0;
 
@@ -690,6 +712,7 @@ body:not(.daily) #lbBtn{display:none}
   const utcDay = () => Math.floor(Date.now() / 86400000);
   const load = (n, keep) => {
     n = Math.max(1, Math.min(MAX_LEVEL, n | 0));
+    if (locked(n)) { if (L) { openBuy(); return; } n = FREE; keep = null; } // first launch past the free levels: show the last free level behind the menu
     MODE = 'classic'; store.set('af-mode', 'classic');
     L = build(n);
     S = keep && keep.level === n ? keep : { level: n, gone: [], lives: 3, moves: 0, hints: 0 };
@@ -1043,7 +1066,7 @@ body:not(.daily) #lbBtn{display:none}
   $('skip').addEventListener('click', () => { if (MODE === 'daily') backToLevels(); else if (S.level < unlocked()) load(S.level + 1); });
 
   // Settings sheet: music, theme, board size, next level, version.
-  const openSet = () => { hud(); $('scrim').classList.add('on'); $('set').classList.add('on'); setTimeout(() => $('setDone').focus(), 50); setTimeout(syncBack, 0); };
+  const openSet = () => { hud(); shopUI(); $('scrim').classList.add('on'); $('set').classList.add('on'); setTimeout(() => $('setDone').focus(), 50); setTimeout(syncBack, 0); };
   $('gear').addEventListener('click', openSet);
   $('setDone').addEventListener('click', closeSheet);
   $('scrim').addEventListener('click', () => { if ($('set').classList.contains('on')) closeSheet(); });
@@ -1178,7 +1201,8 @@ body:not(.daily) #lbBtn{display:none}
     const started = sv && sv.gone.length > 0 && sv.lives > 0;
     $('mcTier').textContent = tierOf(lv);
     $('mcStat').textContent = started ? `Level ${lv} saved: ${sv.gone.length} of ${here ? L.arrows.length : build(lv).arrows.length} lines cleared, ${sv.lives} ${sv.lives === 1 ? 'life' : 'lives'} left` : lv > 1 ? `Level ${lv} of ${MAX_LEVEL} · ${lv - 1} cleared` : `Start at level 1 of ${MAX_LEVEL}`;
-    $('mcGo').textContent = started ? `Continue level ${lv}` : `Play level ${lv}`;
+    $('mcGo').textContent = locked(lv) ? `Unlock level ${lv}` : started ? `Continue level ${lv}` : `Play level ${lv}`;
+    if (locked(lv)) $('mcStat').textContent = `${FREE} free levels cleared · ${MAX_LEVEL - FREE} more in the full game`;
     $('mcNew').hidden = !started; $('mcNew').textContent = `Start level ${lv} again`;
     const d = utcDay(), h = dhist()[d], here2 = MODE === 'daily' && S && S.daily === d, sd = here2 ? S : savedDaily(d);
     let run = 0; for (let k = h ? d : d - 1; dhist()[k]; k--) run++;
@@ -1193,6 +1217,7 @@ body:not(.daily) #lbBtn{display:none}
   $('menuBtn').addEventListener('click', openMenu);
   $('mcGo').addEventListener('click', () => {
     const lv = classicLevel();
+    if (locked(lv)) { openBuy(); return; }
     if (!(MODE === 'classic' && !TRIAL && S.level === lv)) load(lv, savedGame(lv));
     closeMenu();
   });
@@ -1254,6 +1279,34 @@ body:not(.daily) #lbBtn{display:none}
     offUI('Getting ready to play offline…');
     navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => offUI('Ready to play offline')).catch(() => offUI(''));
   } else offUI('');
+  // ---- Full game purchase (iPhone app only).
+  const shopUI = () => {
+    const show = !!NATIVE, own = show && NATIVE.shop.owns(FULL), price = show && NATIVE.shop.price(FULL);
+    $('setBuy').hidden = !show || own; $('setRestore').hidden = !show || own;
+    if (show) $('buyB').textContent = price ? `Unlock all 500 levels · ${price}` : 'Unlock all 500 levels';
+  };
+  const openBuy = () => {
+    shopUI(); $('buyMsg').textContent = ''; $('buyB').disabled = false;
+    const lv = classicLevel();
+    $('buyP').textContent = lv > FREE ? `You've cleared the ${FREE} free levels. The full game has ${MAX_LEVEL - FREE} more, each one deeper than the last.` : `The first ${FREE} levels are free. The full game has ${MAX_LEVEL - FREE} more, each one deeper than the last.`;
+    if (menuOpen) closeMenu();
+    document.querySelectorAll('.sheet.on').forEach((e) => e.classList.remove('on'));
+    $('scrim').classList.add('on'); $('buy').classList.add('on'); setTimeout(syncBack, 0);
+    NATIVE?.shop.loadPrices?.().catch?.(() => {});
+  };
+  const unlockedNow = () => { closeSheet(); const lv = classicLevel(); if (MODE === 'classic' && S.level === FREE && lv > FREE) load(lv, savedGame(lv)); }; // parked on the last free level by the lock: move on
+  const busyBuy = async (fn) => { $('buyB').disabled = true; $('buyR').disabled = true; try { await fn(); } catch (e) { $('buyMsg').textContent = 'The App Store couldn\'t be reached. Please try again.'; } $('buyB').disabled = false; $('buyR').disabled = false; };
+  $('buyB').addEventListener('click', () => busyBuy(async () => {
+    const r = await NATIVE.shop.buy(FULL);
+    if (r === 'bought') unlockedNow();
+    else if (r === 'pending') $('buyMsg').textContent = 'Waiting for approval. The levels unlock as soon as it\'s approved.';
+  }));
+  const restore = () => busyBuy(async () => { const ok = await NATIVE.shop.restore(); if (ok && NATIVE.shop.owns(FULL)) { unlockedNow(); toast('Purchase restored. All 500 levels are open.'); } else $('buyMsg').textContent = 'No earlier purchase found for this Apple Account.'; });
+  $('buyR').addEventListener('click', restore);
+  $('setRestore').addEventListener('click', () => { openBuy(); restore(); });
+  $('setBuy').addEventListener('click', openBuy);
+  $('buyX').addEventListener('click', closeSheet);
+  addEventListener('afshop', () => { shopUI(); if (menuOpen) openMenu(); if (!menuOpen && $('buy').classList.contains('on') && NATIVE.shop.owns(FULL)) unlockedNow(); });
   window.__arrowflow = { get L() { return L; }, get S() { return S; }, get cell() { return cellPx; }, blocker, build, buildDaily, dailyLevel, load, unlocked, setCell };
 }
 </script>

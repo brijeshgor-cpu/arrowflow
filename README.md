@@ -22,7 +22,7 @@ See [CHANGELOG.md](CHANGELOG.md). The current version shows in Settings.
 
 - 500 levels in eight tiers (Beginner, Challenging, Hard, Expert, Master, Grandmaster, Legend, Mythic): 5 beginner levels, then dense boards of long winding lines from 14×22 (about 60 lines) growing to 25×40 (about 100 lines) by level 100. After that the board stops growing and difficulty comes from depth: longer chains of lines blocking each other, with often only one line free at a time. From 251 the board grows a little again, to 29×46 at level 500, to make room for longer chains
 - Main menu with Classic (and your save), Daily puzzle, Settings and Stats
-- Daily puzzle (level 70–120 difficulty, new every day, separate from the classic levels) with a global fastest-time leaderboard (`worker/`)
+- Daily puzzle (level 70–120 difficulty, new every day, separate from the classic levels) with a global fastest-time leaderboard (`worker/`; web only, the iPhone app shows your own times)
 - Your stats: progress, stars, accuracy, time played, daily streaks and best rank
 - Shaped boards: two classic levels in every ten (from level 6), and about one daily in five, are a heart, diamond, circle, ring, cross, hourglass, two blocks, arch, steps or wave
 - Decoy corridors: from level 20 many lines look free but are blocked further down their way out

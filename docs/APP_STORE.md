@@ -7,8 +7,9 @@ Same route as Bench of Rivals (its `docs/NEW_APP_CHECKLIST.md` has the full less
 ## What is free and what is paid
 | | |
 |---|---|
-| Free | Levels 1–20 and the daily puzzle (with leaderboard), no adverts |
+| Free | Levels 1–20 and the daily puzzle (your own time, best and streak), no adverts |
 | Paid, one-off | **Unlock all 500 levels**, levels 21–500, £3.99 |
+| Leaderboard | Web version only. The app has none and sends nothing to any server (simpler review, "Data Not Collected"). Possible later: Game Center leaderboards. |
 | Web version | Stays fully free for now (`brijeshgor-cpu.github.io/arrowflow`). The lock only exists in the iPhone app (`AF_NATIVE`). |
 
 ## 1. App ID and listing (developer.apple.com and appstoreconnect.apple.com)
@@ -41,7 +42,7 @@ App Store Connect > **TestFlight > Internal Testing > +**, add yourself, automat
 
 **Record the review video before buying** (see Bench of Rivals' checklist §3). Then check:
 - [ ] Levels 1–20 play; after clearing 20, "Next level" shows the unlock screen with £3.99
-- [ ] Daily puzzle plays, and posting a time works
+- [ ] Daily puzzle plays; finishing shows your time, best and streak (no leaderboard)
 - [ ] Buy unlocks level 21 straight away
 - [ ] Delete the app, reinstall: the menu offers level 21+ again (or Settings > Restore purchase does)
 - [ ] Music, vibration on taps, Line spacing, light and dark
@@ -50,12 +51,12 @@ App Store Connect > **TestFlight > Internal Testing > +**, add yourself, automat
 ## 5. Submit
 - **Support URL** `https://bg27studios.com/arrowflow/` · **Privacy URL** `https://bg27studios.com/arrowflow/privacy/` (both in the `rivals-support` repository).
 - **Text to paste**: `docs/STORE_LISTING.md`. **Screenshots**: `npm run build` in `app/`, then `node tools/store-shots.cjs` (6.9-inch, 1320 × 2868).
-- **App Privacy** (not "Data Not Collected", because of the leaderboard): Gameplay Content, and Other User Content (nickname). Both: not linked to the user, not used for tracking, purpose App Functionality.
-- **Age rating**: no violence, gambling or mature themes. User-generated content: yes, public leaderboard nicknames (see the uncertainty below).
+- **App Privacy**: **Data Not Collected** (the app has no leaderboard, analytics or account; Apple handles the purchase).
+- **Age rating**: no violence, gambling or mature themes, no user-generated content, no unrestricted web access.
 - Version page: attach the in-app purchase, then **Add for Review** on both the version and the purchase.
 
-## Leaderboard nicknames (Apple guideline 1.2)
-Apple asks apps with public user content for a filter, a way to report it and a contact. The Worker filters nicknames (swear words, slurs, sexual terms, disguised spellings; see `worker/README.md`), offensive names can be reported to bg27studios@proton.me, and a reported name is removed by adding it to `cfg:banned` (no deploy). The review notes say so.
+## Leaderboard: web only
+The app hides the daily leaderboard (`body.app` in index.html) and never contacts the Worker, so guideline 1.2 (user content) doesn't apply. The web version keeps it, with the nickname filter (`worker/README.md`). To bring rankings to the app later, use Game Center (Apple moderates names).
 
 ## Updating the app later
 Change the game as usual, bump `VERSION` (the App Store version follows it), then start the Codemagic build again. Test with `node test/app.e2e.cjs` (after `npm ci && npm run build` in `app/`, Node 24 for `cap sync`).

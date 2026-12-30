@@ -114,6 +114,8 @@ g.bad{animation:shake .32s}
 .timer small{font:600 11px Inter,sans-serif;color:var(--bad)}
 body.daily .timer{display:flex}body.daily .lives,body.daily #hint,body.daily #restart{display:none}
 body:not(.daily) #lbBtn{display:none}
+/* iPhone app: no online leaderboard (the daily sheet shows your own result) */
+body.app #lbBtn,body.app #mdLb,body.app #lbDay,body.app #lbForm,body.app #lbMsg,body.app #lbList{display:none}
 .ic.on{background:var(--acc);color:#fff}
 .ic i{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--bad)}.ic i[hidden]{display:none}
 .tracks{flex-wrap:wrap;justify-content:flex-end}.tracks button{min-width:0;padding:0 9px}
@@ -192,7 +194,7 @@ body:not(.daily) #lbBtn{display:none}
     </section>
     <section class="mode">
       <div class="mh"><h2>Daily puzzle</h2><span class="tag" id="mdNum">#1</span></div>
-      <p>A new puzzle every day, the same for everyone and separate from the classic levels, at level 70–120 difficulty. No lives: each blocked tap adds 10 seconds. Fastest times top the global leaderboard.</p>
+      <p>A new puzzle every day, the same for everyone and separate from the classic levels, at level 70–120 difficulty. No lives: each blocked tap adds 10 seconds. <span id="mdLbTxt">Fastest times top the global leaderboard.</span></p>
       <div class="mstat" id="mdStat"></div>
       <button class="go" id="mdGo">Play today's puzzle</button>
       <button class="lnk" id="mdLb">Leaderboard</button>
@@ -272,6 +274,7 @@ body:not(.daily) #lbBtn{display:none}
   const $ = (i) => document.getElementById(i);
   // In the iPhone app, app/web/boot.js sets AF_NATIVE (Apple purchases, haptics, storage). On the web it is absent and every level is free.
   const NATIVE = globalThis.AF_NATIVE || null, FREE = 20, FULL = 'com.bg27studios.arrowflow.full';
+  if (NATIVE) { document.body.classList.add('app'); $('mdLbTxt').textContent = 'Beat your best time and keep your streak going.'; }
   const locked = (n) => !!NATIVE && n > FREE && !NATIVE.shop.owns(FULL);
   const NS = 'http://www.w3.org/2000/svg';
   const CS = 40;
@@ -661,7 +664,7 @@ body:not(.daily) #lbBtn{display:none}
   };
   /* GEN:END */
 
-  const VERSION = 'v1.27';
+  const VERSION = 'v1.28';
   // Try any level with ?level=N (a test run: clearing it doesn't change your saved progress).
   let TRIAL = NATIVE ? 0 : Math.min(MAX_LEVEL, Math.max(0, +new URLSearchParams(location.search).get('level') | 0));
   $('ver').textContent = 'ArrowFlow ' + VERSION;
@@ -1135,13 +1138,13 @@ body:not(.daily) #lbBtn{display:none}
   const API = 'https://bg27-arrowflow.fc27-fpl.workers.dev';
   const api = (path, body) => fetch(API + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {})
     .then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'Something went wrong. Try again.'), { status: r.status }); return j; });
-  const getToken = (day) => api('/api/start?day=' + day).then((j) => { if (MODE === 'daily' && S.daily === day && !S.token && !S.seq.length) { S.token = j.token; persist(); } }).catch(() => {});
+  const getToken = (day) => NATIVE ? Promise.resolve() : api('/api/start?day=' + day).then((j) => { if (MODE === 'daily' && S.daily === day && !S.token && !S.seq.length) { S.token = j.token; persist(); } }).catch(() => {});
   const finishDaily = () => {
     S.done = true;
     const h = dhist();
     if (!h[S.daily]) { h[S.daily] = { s: Math.round(S.secs), w: S.wrong, t: Math.round(dailyTotal()) }; store.set('af-dhist', JSON.stringify(h)); }
     buzz([15, 60, 15]); Sound.fx('clear'); dotWave(); hud();
-    setTimeout(() => openBoard(S.daily), reduce.matches ? 0 : 1500);
+    setTimeout(() => openBoard(S.daily), reduce.matches ? 0 : 1500); // in the app: your result only
   };
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   let lbDay = 0;
@@ -1155,8 +1158,13 @@ body:not(.daily) #lbBtn{display:none}
     $('lbForm').hidden = !canPost;
     $('lbName').value = store.get('af-nick') || '';
     $('lbMsg').textContent = h && !h.posted && mine && !mine.token ? 'This one started offline, so it can\'t be ranked.' : h && h.posted ? `Posted as ${store.get('af-nick')}` + (h.rank ? `: #${h.rank}` : '') : '';
+    if (NATIVE) { // the app has no online board: show your time, best and streak
+      const dh = dhist(), ts = Object.values(dh).map((x) => x.t).filter((x) => x > 0);
+      let run = 0; for (let k = dh[utcDay()] ? utcDay() : utcDay() - 1; dh[k]; k--) run++;
+      $('lbSub').textContent = (h ? $('lbSub').textContent : 'Not played yet. Each blocked tap adds 10 seconds.') + (ts.length ? ` · best ${fmtT(Math.min(...ts))}` : '') + (run > 1 ? ` · ${run}-day streak` : '');
+    }
     $('scrim').classList.add('on'); $('lb').classList.add('on'); setTimeout(syncBack, 0);
-    loadBoard(day);
+    if (!NATIVE) loadBoard(day);
   };
   const loadBoard = (day) => {
     $('lbList').innerHTML = '<li class="lb-note">Loading…</li>';
@@ -1241,7 +1249,7 @@ body:not(.daily) #lbBtn{display:none}
     $('stProg').style.width = (100 * (reached - 1) / MAX_LEVEL) + '%';
     $('stTier').textContent = `${tierOf(reached)} · ${reached - 1} of ${MAX_LEVEL} levels cleared`;
     $('stL').innerHTML = [[reached, 'level reached'], [stars + '★', 'stars earned'], [sv.filter((v) => v === 3).length, 'three-star levels'], [ST.lines || 0, 'lines cleared'], [acc, 'tap accuracy'], [ST.hints || 0, 'hints used']].map(tile).join('');
-    $('stD').innerHTML = [[days.length, 'days played'], [times.length ? fmtT(Math.min(...times)) : '–', 'best time'], [times.length ? fmtT(times.reduce((a, b) => a + b, 0) / times.length) : '–', 'average time'], [cur, 'day streak'], [best, 'best streak'], [ranks.length ? '#' + Math.min(...ranks) : '–', 'best rank']].map(tile).join('');
+    $('stD').innerHTML = [[days.length, 'days played'], [times.length ? fmtT(Math.min(...times)) : '–', 'best time'], [times.length ? fmtT(times.reduce((a, b) => a + b, 0) / times.length) : '–', 'average time'], [cur, 'day streak'], [best, 'best streak'], NATIVE ? [times.length ? fmtT(times[times.length - 1]) : '–', 'last time'] : [ranks.length ? '#' + Math.min(...ranks) : '–', 'best rank']].map(tile).join('');
     $('stT').textContent = `Time played: ${fmtDur(ST.secs)} · ${ST.moves || 0} taps`;
     document.querySelectorAll('.sheet.on').forEach((e) => e.classList.remove('on'));
     $('scrim').classList.add('on'); $('statsSheet').classList.add('on'); setTimeout(syncBack, 0);

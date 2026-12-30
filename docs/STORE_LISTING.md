@@ -25,7 +25,7 @@ HOW IT PLAYS
 
 WHAT'S FREE
 • The first 20 levels
-• A new daily puzzle every day, the same for everyone, with a leaderboard
+• A new daily puzzle every day: beat your best time and keep your streak
 • Stars, stats and streaks
 
 THE FULL GAME
@@ -50,7 +50,7 @@ arrow,puzzle,logic,brain,relaxing,calm,daily,minimal,lines,maze,unblock,escape,o
 
 ## App Privacy
 - **Privacy Policy URL**: https://bg27studios.com/arrowflow/privacy/
-- **Data collected**: Gameplay Content; Other User Content. Not linked to identity, no tracking, App Functionality.
+- **Data collected**: none. Choose "Data Not Collected".
 
 ## App Review notes (fill the blanks before pasting; see Bench of Rivals' checklist §5)
 ```
@@ -61,11 +61,11 @@ ArrowFlow is a calm logic puzzle for adults and teenagers who enjoy short brain-
 3. SETUP AND ACCESS
 No account. Classic levels start from the menu (Play level 1). The in-app purchase appears after level 20, or any time from Settings (sun icon, top right) > Unlock all 500 levels. Restore purchase is on the same screen and in Settings.
 4. EXTERNAL SERVICES
-Apple In-App Purchase. Our own leaderboard server (Cloudflare Workers) for the daily puzzle: it receives only an optional nickname and a time. No analytics, adverts, login or AI.
+Apple In-App Purchase only. The app makes no other network requests: no servers of our own, analytics, adverts, login or AI.
 5. REGIONAL DIFFERENCES
 None, other than price and currency.
 6. REGULATED INDUSTRY OR PROTECTED MATERIAL
 Not applicable. All art, music and puzzles are original.
 7. IN-APP PURCHASE
-"Unlock all 500 levels", non-consumable, £3.99. Unlocks levels 21–500. Levels 1–20, the daily puzzle and every setting stay free. Leaderboard nicknames are filtered for offensive words, and any that get through can be reported to bg27studios@proton.me and are removed.
+"Unlock all 500 levels", non-consumable, £3.99. Unlocks levels 21–500. Levels 1–20, the daily puzzle and every setting stay free.
 ```

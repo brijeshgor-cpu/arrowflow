@@ -2,6 +2,11 @@
 
 Every change gets a version number. The game shows the current one in Settings, and each version has a git tag.
 
+## v1.28 (2026-12-31): No leaderboard in the iPhone app
+
+- The iPhone app has no online leaderboard and never contacts a server: finishing the daily puzzle shows your time, best time and streak. This keeps the App Store privacy label at "Data Not Collected".
+- The web version keeps the leaderboard.
+
 ## Leaderboard (2026-12-31): nickname filter
 
 - The daily leaderboard refuses offensive nicknames (swear words, slurs, sexual terms, and disguised spellings like "f u c k" or "sh1t") and names that could pass for ArrowFlow, BG27 or Apple. Ordinary names such as Scunthorpe, Essex or Dickens still work.

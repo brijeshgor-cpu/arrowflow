@@ -9,7 +9,7 @@ const SLIDES = [
   ['1-play', 'Slide every line out', 'In the right order. Three lives a level.', 'light', async (p) => { await lv(p, 60); await clear(p, 9); }],
   ['2-hint', 'Stuck? Ask for a hint', 'It shows a line that can move now.', 'dark', async (p) => { await lv(p, 34); await clear(p, 4); await p.click('#hint'); await p.waitForTimeout(350); }],
   ['3-shapes', 'Boards in every shape', 'Diamonds, hearts, waves and more.', 'light', async (p) => { await lv(p, 18); await p.evaluate(() => window.__arrowflow.setCell(1)); await p.waitForTimeout(300); }],
-  ['4-daily', 'A new puzzle every day', 'Race the clock and climb the leaderboard.', 'dark', async (p) => { await lv(p, 120); await p.evaluate(() => document.getElementById('menuBtn').click()); await p.waitForTimeout(500); }],
+  ['4-daily', 'A new puzzle every day', 'Beat your best time. Keep your streak.', 'dark', async (p) => { await lv(p, 120); await p.evaluate(() => document.getElementById('menuBtn').click()); await p.waitForTimeout(500); }],
   ['5-deep', '500 levels to master', 'From gentle to deep. 20 free to start.', 'light', async (p) => { await lv(p, 150); await clear(p, 14); }],
   ['6-calm', 'Calm by design', 'Soft music, light and dark, eight line colours.', 'dark', async (p) => { await lv(p, 12); await p.click('#gear'); await p.waitForTimeout(600); }],
 ];

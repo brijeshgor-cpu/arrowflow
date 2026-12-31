@@ -95,7 +95,6 @@ released once 1.0 shows a sales signal (a few weeks of sales, or reviews asking 
 3. App Store Connect → **+ Version** 1.1, "What's New": "Beyond Mythic: 200 new levels, 501 to 700, for players who've finished all 500."
 4. Codemagic → "Pointivo to TestFlight" on `main`. Test in TestFlight with a Sandbox account: buy the full game, set progress past 500
    (or play there), buy the pack, delete and reinstall, Restore.
-5. Add build 1.1 and the Beyond Mythic purchase to the version (In-App Purchases section), review notes: "Version 1.1 adds a second
-   non-consumable purchase, Beyond Mythic (levels 501–700). It is offered only after level 500. To test, buy the full game, then
-   tap Settings → Unlock levels 501–700 is shown once level 500 is reached; in Sandbox the reviewer can also reach it from the
-   menu after clearing level 500." Then submit.
+5. Add build 1.1 and the Beyond Mythic purchase to the version (In-App Purchases section). Review notes: "Version 1.1 adds a second
+   non-consumable purchase, Beyond Mythic (levels 501–700). It is offered only after level 500, from the menu and from Settings →
+   Unlock levels 501–700. A review build with progress set to level 500 can be provided on request." Then submit.

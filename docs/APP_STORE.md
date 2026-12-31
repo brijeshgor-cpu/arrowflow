@@ -54,6 +54,7 @@ App Store Connect > **TestFlight > Internal Testing > +**, add yourself, automat
 - **Support URL** `https://bg27studios.com/pointivo/` · **Privacy URL** `https://bg27studios.com/pointivo/privacy/` (both in the `rivals-support` repository).
 - **Text to paste**: `docs/STORE_LISTING.md`. **Screenshots**: `npm run build` in `app/`, then `node tools/store-shots.cjs` (6.9-inch, 1320 × 2868).
 - **App Privacy**: **Data Not Collected** (the app has no leaderboard, analytics or account; Apple handles the purchase).
+- **Pricing and Availability**: all countries except **China mainland** (it needs a security assessment and licence).
 - **Age rating**: no violence, gambling or mature themes, no user-generated content, no unrestricted web access.
 - Version page: attach the in-app purchase, then **Add for Review** on both the version and the purchase.
 
@@ -61,4 +62,4 @@ App Store Connect > **TestFlight > Internal Testing > +**, add yourself, automat
 The app hides the daily leaderboard (`body.app` in index.html) and never contacts the Worker, so guideline 1.2 (user content) doesn't apply. The web version keeps it, with the nickname filter (`worker/README.md`). To bring rankings to the app later, use Game Center (Apple moderates names).
 
 ## Updating the app later
-Change the game as usual, bump `VERSION` (the App Store version follows it), then start the Codemagic build again. Test with `node test/app.e2e.cjs` (after `npm ci && npm run build` in `app/`, Node 24 for `cap sync`).
+Change the game as usual, raise `version` in `app/build.mjs` (App Store version, started at 1.0.0; the web game's VERSION is separate), create that version in App Store Connect, then start the Codemagic build again. Test with `node test/app.e2e.cjs` (after `npm ci && npm run build` in `app/`, Node 24 for `cap sync`).

@@ -46,7 +46,7 @@ arrow,puzzle,logic,brain,relaxing,calm,daily,minimal,lines,maze,unblock,escape,o
 - **Support URL**: https://bg27studios.com/pointivo/
 - **Marketing URL** (optional): https://bg27studios.com/pointivo/
 - **Copyright**: 2026 and the account holder's name
-- **Version**: follows `VERSION` in index.html (v1.27 → 1.27.0)
+- **Version**: 1.0 (set in `app/build.mjs`)
 
 ## App Privacy
 - **Privacy Policy URL**: https://bg27studios.com/pointivo/privacy/

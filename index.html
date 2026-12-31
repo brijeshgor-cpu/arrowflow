@@ -83,7 +83,7 @@ g.bad{animation:shake .32s}
 .info .sub{margin:4px 0 10px;font-size:13px;color:var(--mute)}
 .info .stats{margin-bottom:4px}
 @media (max-width:340px){#tier{display:none}}
-.buyl{list-style:none;margin:8px 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px}.buyl li{display:flex;gap:6px;white-space:nowrap;background:var(--bg);border-radius:99px;padding:6px 11px;font-size:13px}.buyl span{color:var(--mute)}
+.buyl{list-style:none;margin:8px 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px}.buyl[hidden]{display:none}.buyl li{display:flex;gap:6px;white-space:nowrap;background:var(--bg);border-radius:99px;padding:6px 11px;font-size:13px}.buyl span{color:var(--mute)}
 #buy .wide{margin-top:6px}#buyB:disabled{opacity:.5}
 .tierbar{height:6px;border-radius:9px;background:var(--soft);overflow:hidden}.tierbar div{height:100%;background:var(--acc);border-radius:9px}
 .mid{display:flex;justify-content:center}
@@ -249,11 +249,11 @@ body.app #lbBtn,body.app #mdLb,body.app #lbDay,body.app #lbForm,body.app #lbMsg,
   <div class="grab"></div>
   <h3 id="buyH">Unlock the full game</h3>
   <p class="sub" id="buyP">You've played the 20 free levels. The full game has 480 more, each one deeper than the last.</p>
-  <ul class="buyl">
+  <ul class="buyl" id="buyL">
     <li><b>Challenging</b><span>21–30</span></li><li><b>Hard</b><span>31–70</span></li><li><b>Expert</b><span>71–120</span></li><li><b>Master</b><span>121–180</span></li>
     <li><b>Grandmaster</b><span>181–250</span></li><li><b>Legend</b><span>251–375</span></li><li><b>Mythic</b><span>376–500</span></li>
   </ul>
-  <p class="sub">One payment. No subscription, no adverts. The daily puzzle stays free.</p>
+  <p class="sub" id="buyN">One payment. No subscription, no adverts. The daily puzzle stays free.</p>
   <button class="wide" id="buyB">Unlock all 500 levels</button>
   <button class="ghost" id="buyR">Restore purchase</button>
   <button class="ghost" id="buyX">Not now</button>
@@ -273,9 +273,11 @@ body.app #lbBtn,body.app #mdLb,body.app #lbDay,body.app #lbForm,body.app #lbMsg,
 {
   const $ = (i) => document.getElementById(i);
   // In the iPhone app, app/web/boot.js sets AF_NATIVE (Apple purchases, haptics, storage). On the web it is absent and every level is free.
-  const NATIVE = globalThis.AF_NATIVE || null, FREE = 20, FULL = 'com.bg27studios.arrowflow.full';
+  const NATIVE = globalThis.AF_NATIVE || null, FREE = 20, FULL = 'com.bg27studios.arrowflow.full', PACK = 'com.bg27studios.arrowflow.pack1', PACK_END = 700;
   if (NATIVE) { document.body.classList.add('app'); $('mdLbTxt').textContent = 'Beat your best time and keep your streak going.'; }
-  const locked = (n) => !!NATIVE && n > FREE && !NATIVE.shop.owns(FULL);
+  // App: 1-20 free, 21-500 with the full game, 501-700 with the Beyond Mythic pack. The web game stays at 500, all free.
+  const locked = (n) => !!NATIVE && ((n > FREE && !NATIVE.shop.owns(FULL)) || (n > 500 && !NATIVE.shop.owns(PACK)));
+  const TOP = () => (NATIVE ? PACK_END : 500), topNow = () => (locked(501) ? 500 : TOP()); // highest level there is / you can play
   const NS = 'http://www.w3.org/2000/svg';
   const CS = 40;
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -476,7 +478,7 @@ body.app #lbBtn,body.app #mdLb,body.app #lbDay,body.app #lbForm,body.app #lbMsg,
   // how tangled the lines are all rise smoothly to level 100.
   const MAX_LEVEL = 500;
   const CURVE = 250; // the difficulty curve was set over 250 levels; 251-500 carry it on (depth above 1), so 1-250 never change
-  const TIERS = [[5, 'Beginner'], [30, 'Challenging'], [70, 'Hard'], [120, 'Expert'], [180, 'Master'], [250, 'Grandmaster'], [375, 'Legend'], [500, 'Mythic']];
+  const TIERS = [[5, 'Beginner'], [30, 'Challenging'], [70, 'Hard'], [120, 'Expert'], [180, 'Master'], [250, 'Grandmaster'], [375, 'Legend'], [500, 'Mythic'], [700, 'Beyond Mythic']];
   const tierOf = (n) => TIERS.find(([m]) => n <= m)[1];
   const hintsFor = (n) => (n <= 5 ? Infinity : 3);
   // Difficulty. 1-5 beginner boards. From 6 the board is 14x22 packed with long, winding lines and grows
@@ -496,7 +498,9 @@ body.app #lbBtn,body.app #mdLb,body.app #lbDay,body.app #lbForm,body.app #lbMsg,
     if (n <= CURVE) return P0;
     // 251-500: a 25x40 board runs out of room for longer chains (about 60 steps), so it grows a little
     // (to 29x46 at 500) while the depth push keeps rising. K stays at 5 to keep builds quick on a phone.
-    const c = P0.cols + Math.round(4 * (n - CURVE) / (MAX_LEVEL - CURVE));
+    // 501-700 (the Beyond Mythic pack, iPhone app only): at 29x46 the depth stops rising, so the board grows again
+    // (to 32x51 at 700): about 20% more lines and deeper chains than 451-500. 1-500 never change.
+    const c = P0.cols + Math.round(4 * (Math.min(n, MAX_LEVEL) - CURVE) / (MAX_LEVEL - CURVE)) + (n > MAX_LEVEL ? Math.round(3 * (n - MAX_LEVEL) / 200) : 0);
     return Object.assign(P0, { cols: c, rows: Math.round(c * 1.6), K: 5 });
   };
 
@@ -708,14 +712,14 @@ body.app #lbBtn,body.app #mdLb,body.app #lbDay,body.app #lbForm,body.app #lbMsg,
   };
   new ResizeObserver(sizeStrokes).observe($('board'));
 
-  const unlocked = () => Math.min(MAX_LEVEL, Math.max(+(store.get('af-unlocked') || 0), +(store.get('arrowflow-level') || 0), +(store.get('unwind-level') || 0), 1));
+  const unlocked = () => Math.min(TOP(), Math.max(+(store.get('af-unlocked') || 0), +(store.get('arrowflow-level') || 0), +(store.get('unwind-level') || 0), 1));
   // v1.20 added levels 251-500: anyone who had already cleared level 250 moves on to 251.
   if (+(store.get('af-best') || 0) >= 250 && unlocked() < 251) { store.set('af-unlocked', '251'); if (+(store.get('arrowflow-level') || 0) === 250) store.set('arrowflow-level', '251'); }
   let MODE = 'classic';
   const utcDay = () => Math.floor(Date.now() / 86400000);
   const load = (n, keep) => {
-    n = Math.max(1, Math.min(MAX_LEVEL, n | 0));
-    if (locked(n)) { if (L) { openBuy(); return; } n = FREE; keep = null; } // first launch past the free levels: show the last free level behind the menu
+    n = Math.max(1, Math.min(TOP(), n | 0));
+    if (locked(n)) { if (L) { openBuy(); return; } n = locked(FREE + 1) ? FREE : MAX_LEVEL; keep = null; } // first launch past the free levels: show the last free level behind the menu
     MODE = 'classic'; store.set('af-mode', 'classic');
     L = build(n);
     S = keep && keep.level === n ? keep : { level: n, gone: [], lives: 3, moves: 0, hints: 0 };
@@ -811,8 +815,8 @@ body.app #lbBtn,body.app #mdLb,body.app #lbDay,body.app #lbForm,body.app #lbMsg,
     $('hintN').textContent = hl === Infinity ? '' : hl;
     $('hint').disabled = hl <= 0;
     $('hint').setAttribute('aria-label', hl === Infinity ? 'Show a hint' : `Show a hint, ${hl} left`);
-    $('skip').disabled = S.level >= unlocked() || S.level >= MAX_LEVEL;
-    $('skip').textContent = S.level >= MAX_LEVEL ? 'Last level' : $('skip').disabled ? 'Clear this level to unlock the next' : `Go to level ${S.level + 1}`;
+    $('skip').disabled = S.level >= unlocked() || S.level >= TOP();
+    $('skip').textContent = S.level >= TOP() ? 'Last level' : $('skip').disabled ? 'Clear this level to unlock the next' : `Go to level ${S.level + 1}`;
     [...$('lives').children].forEach((i, k) => i.classList.toggle('gone', k >= S.lives));
     $('lives').setAttribute('aria-label', `${S.lives} ${S.lives === 1 ? 'life' : 'lives'} left`);
   };
@@ -909,21 +913,24 @@ body.app #lbBtn,body.app #mdLb,body.app #lbDay,body.app #lbForm,body.app #lbMsg,
         if (MODE === 'daily') { finishDaily(); return; }
         if (TRIAL && S.level === TRIAL) {
           buzz([15, 60, 15]); Sound.fx('clear'); hud();
-          const own = Math.min(MAX_LEVEL, +(store.get('arrowflow-level') || store.get('unwind-level')) || 1);
+          const own = Math.min(TOP(), +(store.get('arrowflow-level') || store.get('unwind-level')) || 1);
           sheet({ title: `Level ${S.level} cleared`, text: 'This was a test run, so your saved progress hasn\'t changed.', stars: S.lives, stats: [[L.arrows.length, 'lines'], [S.moves, 'moves'], [S.lives, S.lives === 1 ? 'life left' : 'lives left']], btn: `Back to your level ${own}`, fn: () => { TRIAL = 0; history.replaceState(null, '', location.pathname); load(own); }, ghost: true });
           return;
         }
         stat('levels'); if (S.lives === 3) stat('flawless');
         STARS[S.level] = Math.max(STARS[S.level] || 0, S.lives); store.set('af-stars', JSON.stringify(STARS));
         dotWave();
-        const nxt = Math.min(MAX_LEVEL, S.level + 1);
+        const nxt = Math.min(TOP(), S.level + 1);
         store.set('arrowflow-level', String(nxt));
         store.set('af-unlocked', String(Math.max(unlocked(), nxt)));
         buzz([15, 60, 15]); Sound.fx('clear');
         const best = Math.max(+(store.get('af-best') || 0), S.level);
         store.set('af-best', String(best));
         const later = (o) => setTimeout(() => sheet(o), reduce.matches ? 0 : 1500); // let the ripple play first
-        if (S.level >= MAX_LEVEL) { later({ title: `All ${MAX_LEVEL} levels cleared`, text: 'You finished ArrowFlow. Replay any level to chase three stars.', stars: S.lives, stats: [[L.arrows.length, 'lines'], [S.moves, 'moves'], [MAX_LEVEL, 'best level']], btn: `Play level ${MAX_LEVEL} again`, fn: () => load(MAX_LEVEL) }); hud(); return; }
+        if (S.level >= topNow()) {
+          // App, without the pack: the last level you own. Offer the pack instead of 'Play again'.
+          if (S.level < TOP()) { later({ title: 'All 500 levels cleared', text: 'You finished every level. The Beyond Mythic pack adds 200 more, on bigger boards with longer chains.', stars: S.lives, stats: [[L.arrows.length, 'lines'], [S.moves, 'moves'], [500, 'best level']], btn: 'See levels 501–700', fn: openBuy }); hud(); return; }
+          later({ title: `All ${TOP()} levels cleared`, text: 'You finished ArrowFlow. Replay any level to chase three stars.', stars: S.lives, stats: [[L.arrows.length, 'lines'], [S.moves, 'moves'], [TOP(), 'best level']], btn: `Play level ${TOP()} again`, fn: () => load(TOP()) }); hud(); return; }
         hud();
         later({ title: `Level ${S.level} cleared`, text: S.lives === 3 ? 'Flawless. Not a single wrong tap.' : `Cleared with ${S.lives} ${S.lives === 1 ? 'life' : 'lives'} to spare.`, stars: S.lives, stats: [[L.arrows.length, 'lines'], [S.moves, 'moves'], [best, 'best level']], btn: 'Next level', fn: () => load(S.level + 1), ghost: true });
       }
@@ -1117,7 +1124,7 @@ body.app #lbBtn,body.app #mdLb,body.app #lbDay,body.app #lbForm,body.app #lbMsg,
   const saveSt = () => { store.set('af-stats', JSON.stringify(ST)); stDirty = 0; };
   const stat = (k, v = 1) => { ST[k] = (ST[k] || 0) + v; saveSt(); };
   const dhist = () => readJ('af-dhist', {});
-  const classicLevel = () => Math.min(MAX_LEVEL, +(store.get('arrowflow-level') || store.get('unwind-level')) || 1);
+  const classicLevel = () => Math.min(TOP(), +(store.get('arrowflow-level') || store.get('unwind-level')) || 1);
   const backToLevels = () => { const lv = classicLevel(); load(lv, savedGame(lv)); };
   // Play clock: runs while the page is visible and a board is in play. Feeds "time played" and the daily timer.
   let lastT = performance.now();
@@ -1208,9 +1215,9 @@ body.app #lbBtn,body.app #mdLb,body.app #lbDay,body.app #lbForm,body.app #lbMsg,
     const lv = classicLevel(), here = MODE === 'classic' && !TRIAL && S && S.level === lv, sv = here ? S : savedGame(lv);
     const started = sv && sv.gone.length > 0 && sv.lives > 0;
     $('mcTier').textContent = tierOf(lv);
-    $('mcStat').textContent = started ? `Level ${lv} saved: ${sv.gone.length} of ${here ? L.arrows.length : build(lv).arrows.length} lines cleared, ${sv.lives} ${sv.lives === 1 ? 'life' : 'lives'} left` : lv > 1 ? `Level ${lv} of ${MAX_LEVEL} · ${lv - 1} cleared` : `Start at level 1 of ${MAX_LEVEL}`;
+    $('mcStat').textContent = started ? `Level ${lv} saved: ${sv.gone.length} of ${here ? L.arrows.length : build(lv).arrows.length} lines cleared, ${sv.lives} ${sv.lives === 1 ? 'life' : 'lives'} left` : lv > 1 ? `Level ${lv} of ${topNow()} · ${lv - 1} cleared` : `Start at level 1 of ${topNow()}`;
     $('mcGo').textContent = locked(lv) ? `Unlock level ${lv}` : started ? `Continue level ${lv}` : `Play level ${lv}`;
-    if (locked(lv)) $('mcStat').textContent = `${FREE} free levels cleared · ${MAX_LEVEL - FREE} more in the full game`;
+    if (locked(lv)) $('mcStat').textContent = lv > 500 ? 'All 500 levels cleared · 200 more in the Beyond Mythic pack' : `${FREE} free levels cleared · ${500 - FREE} more in the full game`;
     $('mcNew').hidden = !started; $('mcNew').textContent = `Start level ${lv} again`;
     const d = utcDay(), h = dhist()[d], here2 = MODE === 'daily' && S && S.daily === d, sd = here2 ? S : savedDaily(d);
     let run = 0; for (let k = h ? d : d - 1; dhist()[k]; k--) run++;
@@ -1246,8 +1253,8 @@ body.app #lbBtn,body.app #mdLb,body.app #lbDay,body.app #lbForm,body.app #lbMsg,
     const cur = prev !== null && prev >= utcDay() - 1 ? run : 0, times = days.map((d) => h[d].t), ranks = days.map((d) => h[d].rank).filter(Boolean);
     const sv = Object.values(STARS), stars = sv.reduce((a, b) => a + b, 0), reached = unlocked();
     const acc = ST.moves ? Math.round(100 * (1 - (ST.wrong || 0) / ST.moves)) + '%' : '–';
-    $('stProg').style.width = (100 * (reached - 1) / MAX_LEVEL) + '%';
-    $('stTier').textContent = `${tierOf(reached)} · ${reached - 1} of ${MAX_LEVEL} levels cleared`;
+    $('stProg').style.width = (100 * (reached - 1) / topNow()) + '%';
+    $('stTier').textContent = `${tierOf(reached)} · ${reached - 1} of ${topNow()} levels cleared`;
     $('stL').innerHTML = [[reached, 'level reached'], [stars + '★', 'stars earned'], [sv.filter((v) => v === 3).length, 'three-star levels'], [ST.lines || 0, 'lines cleared'], [acc, 'tap accuracy'], [ST.hints || 0, 'hints used']].map(tile).join('');
     $('stD').innerHTML = [[days.length, 'days played'], [times.length ? fmtT(Math.min(...times)) : '–', 'best time'], [times.length ? fmtT(times.reduce((a, b) => a + b, 0) / times.length) : '–', 'average time'], [cur, 'day streak'], [best, 'best streak'], NATIVE ? [times.length ? fmtT(times[times.length - 1]) : '–', 'last time'] : [ranks.length ? '#' + Math.min(...ranks) : '–', 'best rank']].map(tile).join('');
     $('stT').textContent = `Time played: ${fmtDur(ST.secs)} · ${ST.moves || 0} taps`;
@@ -1270,7 +1277,7 @@ body.app #lbBtn,body.app #mdLb,body.app #lbDay,body.app #lbForm,body.app #lbMsg,
 
   const toast = (t) => { const e = $('tip'); e.textContent = t; e.classList.remove('off'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.add('off'), 3200); };
   const start = (d) => {
-    const lv = Math.min(MAX_LEVEL, +(store.get('arrowflow-level') || store.get('unwind-level')) || 1);
+    const lv = Math.min(TOP(), +(store.get('arrowflow-level') || store.get('unwind-level')) || 1);
     if (TRIAL) load(TRIAL);
     else if (d && d.level) load(d.level, { level: d.level, gone: d.gone || [], lives: d.lives ?? 3, moves: d.moves || 0, hints: d.hints || 0 });
     else if (store.get('af-mode') === 'daily' && savedDaily(utcDay())) loadDaily(utcDay(), savedDaily(utcDay()));
@@ -1287,34 +1294,45 @@ body.app #lbBtn,body.app #mdLb,body.app #lbDay,body.app #lbForm,body.app #lbMsg,
     offUI('Getting ready to play offline…');
     navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => offUI('Ready to play offline')).catch(() => offUI(''));
   } else offUI('');
-  // ---- Full game purchase (iPhone app only).
+  // ---- Purchases (iPhone app only): the full game (21-500), then the Beyond Mythic pack (501-700).
+  const want = () => (NATIVE && NATIVE.shop.owns(FULL) ? PACK : FULL); // the next thing to buy
+  const BUY = { [FULL]: { h: 'Unlock the full game', b: 'Unlock all 500 levels', n: 'One payment. No subscription, no adverts. The daily puzzle stays free.' }, [PACK]: { h: 'Beyond Mythic', b: 'Unlock levels 501–700', n: 'One payment. No subscription, no adverts.' } };
+  let BUYING = FULL;
   const shopUI = () => {
-    const show = !!NATIVE, own = show && NATIVE.shop.owns(FULL), price = show && NATIVE.shop.price(FULL);
-    $('setBuy').hidden = !show || own; $('setRestore').hidden = !show || own;
-    if (show) $('buyB').textContent = price ? `Unlock all 500 levels · ${price}` : 'Unlock all 500 levels';
+    if (!NATIVE) { $('setBuy').hidden = $('setRestore').hidden = true; return; }
+    const id = want(), all = NATIVE.shop.owns(FULL) && NATIVE.shop.owns(PACK), early = id === PACK && unlocked() < 500; // the pack is offered once you reach level 500
+    $('setBuy').hidden = $('setRestore').hidden = all || early; $('setBuy').textContent = BUY[id].b;
+    const price = NATIVE.shop.price(BUYING); $('buyB').textContent = price ? `${BUY[BUYING].b} · ${price}` : BUY[BUYING].b;
   };
   const openBuy = () => {
-    shopUI(); $('buyMsg').textContent = ''; $('buyB').disabled = false;
-    const lv = classicLevel();
-    $('buyP').textContent = lv > FREE ? `You've cleared the ${FREE} free levels. The full game has ${MAX_LEVEL - FREE} more, each one deeper than the last.` : `The first ${FREE} levels are free. The full game has ${MAX_LEVEL - FREE} more, each one deeper than the last.`;
+    BUYING = want(); shopUI(); $('buyMsg').textContent = ''; $('buyB').disabled = false;
+    const lv = classicLevel(), pack = BUYING === PACK;
+    $('buyH').textContent = BUY[BUYING].h; $('buyN').textContent = BUY[BUYING].n; $('buyL').hidden = pack;
+    $('buyP').textContent = pack ? 'You\'ve cleared all 500 levels. Beyond Mythic adds 200 more, levels 501–700, on bigger boards with longer chains of lines in each other\'s way.'
+      : lv > FREE ? `You've cleared the ${FREE} free levels. The full game has ${500 - FREE} more, each one deeper than the last.` : `The first ${FREE} levels are free. The full game has ${500 - FREE} more, each one deeper than the last.`;
     if (menuOpen) closeMenu();
     document.querySelectorAll('.sheet.on').forEach((e) => e.classList.remove('on'));
     $('scrim').classList.add('on'); $('buy').classList.add('on'); setTimeout(syncBack, 0);
     NATIVE?.shop.loadPrices?.().catch?.(() => {});
   };
-  const unlockedNow = () => { closeSheet(); const lv = classicLevel(); if (MODE === 'classic' && S.level === FREE && lv > FREE) load(lv, savedGame(lv)); }; // parked on the last free level by the lock: move on
+  // Parked on the last level you owned (20 or 500) by the lock: move on to the next one.
+  const unlockedNow = () => { closeSheet(); const lv = classicLevel(); if (MODE === 'classic' && (S.level === FREE || S.level === 500) && lv > S.level && !locked(lv)) load(lv, savedGame(lv)); };
   const busyBuy = async (fn) => { $('buyB').disabled = true; $('buyR').disabled = true; try { await fn(); } catch (e) { $('buyMsg').textContent = 'The App Store couldn\'t be reached. Please try again.'; } $('buyB').disabled = false; $('buyR').disabled = false; };
   $('buyB').addEventListener('click', () => busyBuy(async () => {
-    const r = await NATIVE.shop.buy(FULL);
+    const r = await NATIVE.shop.buy(BUYING);
     if (r === 'bought') unlockedNow();
     else if (r === 'pending') $('buyMsg').textContent = 'Waiting for approval. The levels unlock as soon as it\'s approved.';
   }));
-  const restore = () => busyBuy(async () => { const ok = await NATIVE.shop.restore(); if (ok && NATIVE.shop.owns(FULL)) { unlockedNow(); toast('Purchase restored. All 500 levels are open.'); } else $('buyMsg').textContent = 'No earlier purchase found for this Apple Account.'; });
+  const restore = () => busyBuy(async () => {
+    await NATIVE.shop.restore();
+    if (NATIVE.shop.owns(BUYING)) { unlockedNow(); toast(NATIVE.shop.owns(PACK) ? 'Purchases restored. All 700 levels are open.' : 'Purchase restored. All 500 levels are open.'); }
+    else $('buyMsg').textContent = BUYING === PACK ? 'No Beyond Mythic purchase found for this Apple Account.' : 'No earlier purchase found for this Apple Account.';
+  });
   $('buyR').addEventListener('click', restore);
   $('setRestore').addEventListener('click', () => { openBuy(); restore(); });
   $('setBuy').addEventListener('click', openBuy);
   $('buyX').addEventListener('click', closeSheet);
-  addEventListener('afshop', () => { shopUI(); if (menuOpen) openMenu(); if (!menuOpen && $('buy').classList.contains('on') && NATIVE.shop.owns(FULL)) unlockedNow(); });
+  addEventListener('afshop', () => { shopUI(); if (menuOpen) openMenu(); if (!menuOpen && $('buy').classList.contains('on') && NATIVE.shop.owns(BUYING)) unlockedNow(); });
   window.__arrowflow = { get L() { return L; }, get S() { return S; }, get cell() { return cellPx; }, blocker, build, buildDaily, dailyLevel, load, unlocked, setCell };
 }
 </script>

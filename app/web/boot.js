@@ -1,7 +1,7 @@
 // Runs first in the iPhone app. Connects the game to Apple's purchases, haptics and storage, then starts it.
 import { registerPlugin } from './vendor/capacitor.js';
 const Store = registerPlugin('NativePurchases'), Prefs = registerPlugin('Preferences'), Haptics = registerPlugin('Haptics');
-const FULL = 'com.bg27studios.arrowflow.full', SAVE = 'arrowflow.save', OWNED = 'arrowflow.owned', ids = [FULL];
+const FULL = 'com.bg27studios.arrowflow.full', PACK = 'com.bg27studios.arrowflow.pack1', SAVE = 'arrowflow.save', OWNED = 'arrowflow.owned', ids = [FULL, PACK];
 const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
 const read = async (key) => { try { return (await within(Prefs.get({ key }), 1500)).value; } catch { return null; } };
 

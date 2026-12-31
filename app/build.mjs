@@ -19,7 +19,7 @@ html = html.replace(/<meta name="claude:search"[^>]*>\n/, '');
 writeFileSync(new URL('index.html', www), rename(html));
 // The App Store version is set here, not from the web game's VERSION (the App Store started at 1.0).
 // Raise it for each App Store release (1.0.1 fixes, 1.1.0 features); every upload also needs a new build number (Codemagic sets it).
-const version = '1.0.0';
+const version = '1.1.0';
 const proj = new URL('ios/App/App.xcodeproj/project.pbxproj', here);
 let project = readFileSync(proj, 'utf8').replace(/MARKETING_VERSION = [\d.]+;/g, `MARKETING_VERSION = ${version};`);
 if (process.env.BUILD_NUMBER) project = project.replace(/CURRENT_PROJECT_VERSION = \d+;/g, `CURRENT_PROJECT_VERSION = ${+process.env.BUILD_NUMBER};`);

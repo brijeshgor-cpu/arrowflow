@@ -71,3 +71,31 @@ Lessons from this submission (on top of Bench of Rivals' checklist):
 - The 1320 × 2868 screenshots go in **iPhone with Dynamic Island (large display)**. "iPhone with Face ID (large display)" is the older 6.5" slot and rejects them as "File dimensions are invalid".
 - The version page hides "In-App Purchases and Subscriptions" in the new layout. Add the purchase from its own page with **Add for Review**; it joins the draft submission. Its status reads "Prepare for Submission" until then, which is normal.
 - The App Store version is set in `app/build.mjs` (1.0.0), separate from the web game's VERSION.
+
+## Version 1.1: Beyond Mythic pack (built, not released)
+
+Branch `pack-501`. Owner's decision: paid level packs instead of a free Endless mode, first pack levels 501–700 at £1.99,
+released once 1.0 shows a sales signal (a few weeks of sales, or reviews asking for more levels).
+
+**What it does (app only; the web game stays at 500 levels, all free):**
+- Levels 501–700 need a second non-consumable purchase, `com.bg27studios.arrowflow.pack1` ("Beyond Mythic"). Tier: Beyond Mythic.
+- The board grows from 29×46 at level 500 to 32×51 at 700. Measured (generator, levels 651–700 vs 451–500): about 21% more lines
+  and 18% deeper chains. At a fixed 29×46 the depth barely rose (+7%), so the board had to grow. Zoom and pan handle the size.
+- Levels 1–500 and every daily puzzle are unchanged (checked: identical boards against `main`).
+- The pack is offered only from level 500: clearing 500 shows "All 500 levels cleared" with "See levels 501–700", the menu shows
+  "Unlock level 501", and Settings shows "Unlock levels 501–700". Restore and a reinstall bring back both purchases.
+- App version 1.1.0 (`app/build.mjs`). Tests: `test/app.e2e.cjs`, 35 checks.
+
+**To release it:**
+1. App Store Connect → Pointivo → Monetization → In-App Purchases → **+** → Non-Consumable.
+   Reference name `Beyond Mythic`, Product ID `com.bg27studios.arrowflow.pack1` (exactly). Price £1.99 (excluding China mainland,
+   as for the full game). Display name "Beyond Mythic", description "200 extra levels, 501 to 700, on bigger boards." Review screenshot:
+   the pack sheet (ask Claude to make it). Availability: iPhone only.
+2. Merge `pack-501` into `main` (Claude). Check the web game still stops at 500.
+3. App Store Connect → **+ Version** 1.1, "What's New": "Beyond Mythic: 200 new levels, 501 to 700, for players who've finished all 500."
+4. Codemagic → "Pointivo to TestFlight" on `main`. Test in TestFlight with a Sandbox account: buy the full game, set progress past 500
+   (or play there), buy the pack, delete and reinstall, Restore.
+5. Add build 1.1 and the Beyond Mythic purchase to the version (In-App Purchases section), review notes: "Version 1.1 adds a second
+   non-consumable purchase, Beyond Mythic (levels 501–700). It is offered only after level 500. To test, buy the full game, then
+   tap Settings → Unlock levels 501–700 is shown once level 500 is reached; in Sandbox the reviewer can also reach it from the
+   menu after clearing level 500." Then submit.

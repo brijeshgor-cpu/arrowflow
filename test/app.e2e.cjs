@@ -79,7 +79,7 @@ const ok = (c, m) => { if (!c) { console.error('FAIL', m); process.exitCode = 1;
   await p.click('#mcGo'); await p.waitForTimeout(400); await p.click('#buyR'); await p.waitForTimeout(800); s = await st();
   ok(!s.sheets && s.lvl === 30, 'Restore purchase unlocks and moves on: level ' + s.lvl);
   // Beyond Mythic pack (501-700)
-  ok(!(await p.evaluate(() => { document.getElementById('gear').click(); return !document.getElementById('setBuy').hidden; })), 'the pack is not offered before level 500'); await p.click('#setDone'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => { document.getElementById('gear').click(); return !document.getElementById('setBuy').hidden && document.getElementById('setBuy').textContent === 'Unlock levels 501–700'; }), 'Settings offers the pack to full-game owners at any level (App Review can find it)'); await p.click('#setDone'); await p.waitForTimeout(300);
   await p.evaluate(() => { localStorage.setItem('arrowflow-level', '501'); localStorage.setItem('af-unlocked', '501'); }); await p.reload(); await p.waitForTimeout(1500); s = await st();
   ok(s.go === 'Unlock level 501' && s.lvl === 500, `after level 500 the menu offers the pack (${s.go}, board ${s.lvl})`);
   ok((await p.textContent('#mcStat')).includes('Beyond Mythic'), 'menu line: ' + await p.textContent('#mcStat'));
@@ -90,7 +90,7 @@ const ok = (c, m) => { if (!c) { console.error('FAIL', m); process.exitCode = 1;
   await p.evaluate(() => window.__arrowflow.load(600)); await p.waitForTimeout(400); s = await st();
   ok(s.sheets === 'buy' && s.lvl === 500, 'loading level 600 any other way shows the pack sheet and keeps level 500');
   await p.click('#buyX'); await p.waitForTimeout(300);
-  await p.click('#gear'); await p.waitForTimeout(400); ok((await p.textContent('#setBuy')) === 'Unlock levels 501–700' && await p.isVisible('#setBuy'), 'Settings offers the pack at level 500'); await p.click('#setDone'); await p.waitForTimeout(300);
+  await p.click('#gear'); await p.waitForTimeout(400); ok((await p.textContent('#setBuy')) === 'Unlock levels 501–700' && await p.isVisible('#setBuy'), 'Settings offers the pack at level 500 too'); await p.click('#setDone'); await p.waitForTimeout(300);
   await p.click('#setBuy').catch(() => {}); await p.evaluate(() => document.getElementById('setBuy').click()); await p.waitForTimeout(400);
   const before = await p.evaluate(() => __mock.buys);
   await p.click('#buyB'); await p.waitForTimeout(1000); s = await st();

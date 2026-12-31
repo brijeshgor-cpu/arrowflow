@@ -82,7 +82,7 @@ released once 1.0 shows a sales signal (a few weeks of sales, or reviews asking 
 - The board grows from 29×46 at level 500 to 32×51 at 700. Measured (generator, levels 651–700 vs 451–500): about 21% more lines
   and 18% deeper chains. At a fixed 29×46 the depth barely rose (+7%), so the board had to grow. Zoom and pan handle the size.
 - Levels 1–500 and every daily puzzle are unchanged (checked: identical boards against `main`).
-- The pack is offered only from level 500: clearing 500 shows "All 500 levels cleared" with "See levels 501–700", the menu shows
+- Offered in Settings to anyone who owns the full game (so App Review can find it); in play only at level 500: clearing 500 shows "All 500 levels cleared" with "See levels 501–700", the menu shows
   "Unlock level 501", and Settings shows "Unlock levels 501–700". Restore and a reinstall bring back both purchases.
 - App version 1.1.0 (`app/build.mjs`). Tests: `test/app.e2e.cjs`, 35 checks.
 
@@ -96,5 +96,5 @@ released once 1.0 shows a sales signal (a few weeks of sales, or reviews asking 
 4. Codemagic → "Pointivo to TestFlight" on `main`. Test in TestFlight with a Sandbox account: buy the full game, set progress past 500
    (or play there), buy the pack, delete and reinstall, Restore.
 5. Add build 1.1 and the Beyond Mythic purchase to the version (In-App Purchases section). Review notes: "Version 1.1 adds a second
-   non-consumable purchase, Beyond Mythic (levels 501–700). It is offered only after level 500, from the menu and from Settings →
-   Unlock levels 501–700. A review build with progress set to level 500 can be provided on request." Then submit.
+   non-consumable purchase, Beyond Mythic (levels 501–700). After buying the full game, it is in Settings → Unlock levels 501–700;
+   players also see it after clearing level 500." Then submit.

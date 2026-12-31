@@ -1300,8 +1300,8 @@ body.app #lbBtn,body.app #mdLb,body.app #lbDay,body.app #lbForm,body.app #lbMsg,
   let BUYING = FULL;
   const shopUI = () => {
     if (!NATIVE) { $('setBuy').hidden = $('setRestore').hidden = true; return; }
-    const id = want(), all = NATIVE.shop.owns(FULL) && NATIVE.shop.owns(PACK), early = id === PACK && unlocked() < 500; // the pack is offered once you reach level 500
-    $('setBuy').hidden = $('setRestore').hidden = all || early; $('setBuy').textContent = BUY[id].b;
+    const id = want(), all = NATIVE.shop.owns(FULL) && NATIVE.shop.owns(PACK); // Settings always offers the next purchase (App Review must be able to find it)
+    $('setBuy').hidden = $('setRestore').hidden = all; $('setBuy').textContent = BUY[id].b;
     const price = NATIVE.shop.price(BUYING); $('buyB').textContent = price ? `${BUY[BUYING].b} · ${price}` : BUY[BUYING].b;
   };
   const openBuy = () => {

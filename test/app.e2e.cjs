@@ -68,7 +68,7 @@ const ok = (c, m) => { if (!c) { console.error('FAIL', m); process.exitCode = 1;
   await p.evaluate(() => document.getElementById('menuBtn').click()); await p.waitForTimeout(400); s = await st();
   ok(s.go === 'Play level 21', 'menu now plays level 21: ' + s.go);
   await p.click('#mcGo'); await p.waitForTimeout(600); s = await st(); ok(s.lvl === 21 && !s.sheets, 'level 21 loads');
-  await p.click('#gear'); await p.waitForTimeout(400); ok(!(await p.isVisible('#setBuy')), 'Settings hides Unlock once bought'); await p.click('#setDone');
+  await p.click('#gear'); await p.waitForTimeout(400); ok((await p.textContent('#setBuy')) === 'Unlock levels 501–700', 'once bought, Settings offers the pack instead of the full game'); await p.click('#setDone');
   // "Reinstall": app storage wiped, purchase still with Apple
   await p.evaluate(() => { const a = localStorage.getItem('mock-apple'); localStorage.clear(); localStorage.setItem('mock-apple', a); localStorage.setItem('af-tipped', '1'); localStorage.setItem('arrowflow-level', '30'); });
   await p.reload(); await p.waitForTimeout(1500); s = await st();

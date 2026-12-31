@@ -9,10 +9,10 @@ const icon = 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'icons',
 const DARK = { bg: '#0E0F12', ink: '#F2F2F4', mute: '#9A9CA5', pop: '#3FD08A' }, LIGHT = { bg: '#F1F0EA', ink: '#15161A', mute: '#5E6068', pop: '#11895A' };
 // [file, theme, headline, subline, footer note, board: [level, lines to clear, line colour], sizes]
 const POSTS = [
-  ['1-out-now', DARK, 'Slide every<br>line out.', 'A calm arrow puzzle. 500 levels, a new puzzle every day.', 'Out now on iPhone', [60, 9, 'def'], ['instagram', 'x', 'story']],
-  ['2-shapes', LIGHT, 'Boards in<br>every shape.', 'Diamonds, hearts, waves and more.', 'On the App Store', [43, 0, 'def'], ['instagram', 'x']],
-  ['3-free', DARK, '20 levels free.<br>Then 480 more.', 'One payment unlocks the rest. No adverts, no subscription.', 'Out now on iPhone', [150, 14, 'green'], ['instagram', 'x']],
-  ['4-daily', LIGHT, 'A new puzzle<br>every day.', 'Free, forever. Beat your best time and keep your streak.', 'On the App Store', [110, 0, 'blue'], ['instagram', 'story']],
+  ['1-out-now', DARK, 'Slide every<br>line out.', 'A calm arrow puzzle with no ads. 500 levels and a new puzzle every day.', 'Out now on iPhone', [60, 9, 'def'], ['instagram', 'x', 'story']],
+  ['2-shapes', LIGHT, 'Boards in<br>every shape.', 'Diamonds, hearts, waves and more. No ads, ever.', 'On the App Store', [43, 0, 'def'], ['instagram', 'x']],
+  ['3-free', DARK, 'No ads.<br>Just puzzles.', '20 levels free. One payment unlocks the other 480. No subscription, no account.', 'Out now on iPhone', [150, 14, 'green'], ['instagram', 'x']],
+  ['4-daily', LIGHT, 'A new puzzle<br>every day.', 'Free, forever, and no ads. Beat your best time and keep your streak.', 'On the App Store', [110, 0, 'blue'], ['instagram', 'story']],
 ];
 async function board(b, level, k, lc, dark) {
   const c = await b.newContext({ viewport: { width: 760, height: 1300 }, deviceScaleFactor: 3, colorScheme: dark ? 'dark' : 'light', reducedMotion: 'reduce' }), p = await c.newPage();
@@ -45,11 +45,12 @@ async function board(b, level, k, lc, dark) {
         footer{position:absolute;left:${x ? 84 : 80}px;right:${x ? 84 : 80}px;bottom:${st ? 230 : x ? 90 : 80}px;display:flex;align-items:center;gap:24px}
         footer img{width:${st ? 120 : 96}px;height:${st ? 120 : 96}px;border-radius:22%;${T === LIGHT ? '' : 'box-shadow:0 0 0 2px #ffffff22'}}
         footer b{display:block;font:700 ${st ? 54 : 46}px/1 'Inter Display',Inter,sans-serif;letter-spacing:-.03em}
+        footer .na{margin-left:auto;padding:${st ? 18 : 14}px ${st ? 34 : 28}px;border-radius:999px;border:3px solid ${T.pop};color:${T.pop};font:700 ${st ? 40 : 34}px/1 Inter,sans-serif;letter-spacing:-.01em;white-space:nowrap}
         footer span{display:block;margin-top:8px;font:600 ${st ? 34 : 30}px/1.2 Inter,sans-serif;color:${T.pop}}
         ${x ? 'footer{right:auto;width:700px}' : ''}
-      </style><body>${head}${art}<footer><img src="${icon}"><div><b>Pointivo</b><span>${note}</span></div></footer></body>`);
+      </style><body>${head}${art}<footer><img src="${icon}"><div><b>Pointivo</b><span>${note}</span></div><em class="na" style="font-style:normal">No ads</em></footer></body>`);
       await p.evaluate(() => document.fonts.ready);
-      const over = await p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(), t = r('.txt'), a = r('.art img'), f = r('footer'); const hit = (m, n) => m.left < n.right && n.left < m.right && m.top < n.bottom && n.top < m.bottom; return [hit(t, a) && 'text/board', hit(f, a) && 'footer/board', hit(t, f) && 'text/footer', (t.bottom > innerHeight || f.bottom > innerHeight) && 'off edge'].filter(Boolean); });
+      const over = await p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(), t = r('.txt'), a = r('.art img'), f = r('footer .na'); const hit = (m, n) => m.left < n.right && n.left < m.right && m.top < n.bottom && n.top < m.bottom; return [hit(t, a) && 'text/board', hit(f, a) && 'footer/board', hit(t, f) && 'text/footer', (t.bottom > innerHeight || f.bottom > innerHeight) && 'off edge'].filter(Boolean); });
       if (over.length) { bad++; console.log(file, s, over); }
       await p.screenshot({ path: path.join(out, `${file}-${s}.png`) }); await p.context().close();
     }

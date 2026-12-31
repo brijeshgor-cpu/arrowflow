@@ -63,3 +63,11 @@ The app hides the daily leaderboard (`body.app` in index.html) and never contact
 
 ## Updating the app later
 Change the game as usual, raise `version` in `app/build.mjs` (App Store version, started at 1.0.0; the web game's VERSION is separate), create that version in App Store Connect, then start the Codemagic build again. Test with `node test/app.e2e.cjs` (after `npm ci && npm run build` in `app/`, Node 24 for `cap sync`).
+
+## Submission log
+- **31 Dec 2026:** version 1.0 (build 1) and "Full game" submitted for review, release set by the owner. Mac and Vision Pro availability turned off. Apple ID 6854593765.
+
+Lessons from this submission (on top of Bench of Rivals' checklist):
+- The 1320 × 2868 screenshots go in **iPhone with Dynamic Island (large display)**. "iPhone with Face ID (large display)" is the older 6.5" slot and rejects them as "File dimensions are invalid".
+- The version page hides "In-App Purchases and Subscriptions" in the new layout. Add the purchase from its own page with **Add for Review**; it joins the draft submission. Its status reads "Prepare for Submission" until then, which is normal.
+- The App Store version is set in `app/build.mjs` (1.0.0), separate from the web game's VERSION.
